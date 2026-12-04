@@ -530,3 +530,19 @@
   overflow:auto;
   width:100%
 }
+
+/* Cấu trúc HTML tĩnh: trạng thái hiển thị và các lớp thay inline style cũ. */
+[hidden] { display:none!important; }
+.view-layout-1 { width:190px }
+.view-layout-2 { margin:7px 0 20px }
+.view-layout-3 { background:#d0e0d3 }
+.view-layout-4 { background:#e0e6e1 }
+.view-layout-5 { max-width:800px;margin:auto }
+.view-layout-6 { justify-content:flex-start }
+.view-layout-7 { max-width:230px;margin-top:10px }
+
+.timeline-rows { display:contents; }
+.timeline-title { position:sticky; left:0; z-index:6; }
+.timeline-event { left:calc((var(--start) - 6) / 17 * 100% + 3px); width:calc((var(--end) - var(--start)) / 17 * 100% - 6px); }
+.bar-fill[data-ratio] { width:calc(var(--bar-value) * 1%); }
+.record-detail-image { max-height:220px; width:100%; object-fit:cover; border-radius:10px; }

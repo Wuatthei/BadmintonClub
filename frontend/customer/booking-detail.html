@@ -1,25 +1,171 @@
 <!doctype html>
 <html lang="vi">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Smash Club – đặt sân cầu lông và quản lý hoạt động sân. Website Frontend trải nghiệm bằng dữ liệu mẫu.">
-  <meta name="theme-color" content="#15803d">
-  <title>Chi tiết đặt sân · Smash Club</title>
-  <link rel="icon" href="../../frontend/assets/icons/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="../../frontend/assets/css/reset.css">
-  <link rel="stylesheet" href="../../frontend/assets/css/variables.css">
-  <link rel="stylesheet" href="../../frontend/assets/css/common.css">
-  <link rel="stylesheet" href="../../frontend/assets/css/components.css">
-  <link rel="stylesheet" href="../../frontend/assets/css/auth.css">
-  <link rel="stylesheet" href="../../frontend/assets/css/admin.css">
-  <link rel="stylesheet" href="../../frontend/assets/css/staff.css">
-  <link rel="stylesheet" href="../../frontend/assets/css/customer.css">
-  <link rel="stylesheet" href="../../frontend/assets/css/responsive.css">
-  <script type="module" src="../../frontend/assets/js/app.js?v=staff-20261201"></script>
+  <head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<meta content="Smash Club – đặt sân cầu lông và quản lý hoạt động sân. Đặt sân và theo dõi lịch cá nhân từ hệ thống." name="description"/>
+<meta content="#15803d" name="theme-color"/>
+<title>Chi tiết đặt sân · Smash Club</title>
+<link href="../../frontend/assets/icons/favicon.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../frontend/assets/css/reset.css" rel="stylesheet"/>
+<link href="../../frontend/assets/css/variables.css" rel="stylesheet"/>
+<link href="../../frontend/assets/css/common.css" rel="stylesheet"/>
+<link href="../../frontend/assets/css/components.css" rel="stylesheet"/>
+<link href="../../frontend/assets/css/auth.css" rel="stylesheet"/>
+<link href="../../frontend/assets/css/admin.css" rel="stylesheet"/>
+<link href="../../frontend/assets/css/staff.css" rel="stylesheet"/>
+<link href="../../frontend/assets/css/customer.css" rel="stylesheet"/>
+<link href="../../frontend/assets/css/responsive.css" rel="stylesheet"/>
+<script src="../../frontend/assets/js/app.js?v=customer-booking-20261204" type="module"></script>
 </head>
-<body data-page="booking-detail" data-role="customer">
-  <div id="app"><div class="loading-state" role="status"><span class="spinner"></span><p>Đang chuẩn bị sân đấu...</p></div></div>
-  <noscript><p>Vui lòng bật JavaScript để sử dụng giao diện đặt sân.</p></noscript>
-</body>
+  <body data-page="booking-detail" data-role="customer" data-layout="static">
+    <div id="app">
+      <div class="customer-layout">
+        <header class="site-header">
+          <div class="container site-nav">
+            <a aria-label="Smash Club, trang chủ" class="brand" href="../../index.html"><span class="brand-mark"><svg aria-hidden="true" class="icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewBox="0 0 24 24"><rect height="16" rx="2" width="18" x="3" y="4"></rect><path d="M3 12h18M8 4v16M16 4v16M8 8h8M8 16h8"></path></svg></span><span data-brand-label="">smash<span class="brand-dot">.</span><small>CÂU LẠC BỘ CẦU LÔNG</small></span></a>
+            <button aria-expanded="false" aria-label="Mở điều hướng" class="icon-button mobile-nav-toggle"><svg aria-hidden="true" class="icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"></path></svg></button>
+            <nav aria-label="Điều hướng chính" class="public-nav"><a class="" href="../../index.html">Trang chủ</a><a class="" href="../../frontend/customer/courts.html">Sân cầu lông</a><a class="" href="../../frontend/customer/services.html">Dịch vụ</a><a class="" href="../../frontend/customer/contact.html">Liên hệ</a></nav>
+            <div class="public-actions">
+              <a class="login-link" data-guest="" href="../../login.html">Đăng nhập</a>
+              <details class="account-menu" data-authenticated>
+                <summary><span class="avatar" data-user-avatar="">—</span><span class="account-copy" data-user-name="">—</span></summary>
+                <div class="dropdown"><a data-management-link="" hidden="" href="../../frontend/admin/dashboard.html">Trang quản lý</a><a data-customer-link="" href="../../frontend/customer/my-bookings.html">Lịch đặt sân của tôi</a><a data-customer-link="" href="../../frontend/customer/profile.html">Thông tin cá nhân</a><button class="logout-button">Đăng xuất</button></div>
+              </details>
+              <a class="button small" href="../../frontend/customer/booking.html">Đặt sân ngay</a>
+            </div>
+          </div>
+        </header>
+        <main id="page-content">
+          <div class="container customer-page">
+            <div class="page-heading">
+              <div>
+                <div class="eyebrow">KHÔNG GIAN QUẢN LÝ</div>
+                <h1>Chi tiết đặt sân</h1>
+                <p>Thông tin về buổi chơi và dịch vụ của bạn.</p>
+              </div>
+              <div class="heading-actions"></div>
+            </div>
+            <p class="hint" id="booking-read-loading" role="status" hidden>Đang tải lịch đặt sân...</p>
+            <div class="notice" id="booking-read-error" role="alert" hidden><span data-booking-read-error></span> <button class="button secondary small" id="retry-booking-read" type="button">Thử lại</button></div>
+            <div class="panel view-layout-5">
+              <div id="booking-detail-content"></div>
+              <p class="hint section-gap" id="booking-cancel-hint"></p>
+              <div class="modal-actions" id="booking-detail-actions"><a class="button secondary" href="../../frontend/customer/my-bookings.html">Về lịch đặt sân</a><button class="button" id="manage-booking">Hủy đặt sân</button></div>
+            </div>
+          </div>
+        </main>
+        <footer class="site-footer">
+          <div class="container footer-grid">
+            <div><a aria-label="Smash Club, trang chủ" class="brand" href="../../index.html"><span class="brand-mark"><svg aria-hidden="true" class="icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewBox="0 0 24 24"><rect height="16" rx="2" width="18" x="3" y="4"></rect><path d="M3 12h18M8 4v16M16 4v16M8 8h8M8 16h8"></path></svg></span><span data-brand-label="">smash<span class="brand-dot">.</span><small>CÂU LẠC BỘ CẦU LÔNG</small></span></a><p>Nơi đam mê chạm sân.<br/>Kết nối bạn bè qua từng đường cầu.</p><span class="footer-note">Đặt sân · Dữ liệu hệ thống</span></div>
+            <div><strong>Khám phá</strong><a href="../../frontend/customer/courts.html">Hệ thống sân</a><a href="../../frontend/customer/services.html">Dịch vụ &amp; tiện ích</a><a href="../../frontend/customer/my-bookings.html">Lịch đặt sân của tôi</a></div>
+            <div><strong>Đến sân cùng chúng tôi</strong><p data-footer-contact="address"><svg aria-hidden="true" class="icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0Z"></path><circle cx="12" cy="10" r="3"></circle></svg> Khu thể thao mẫu, TP. Hồ Chí Minh</p><p data-footer-contact="phone"><svg aria-hidden="true" class="icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewBox="0 0 24 24"><path d="m5 3 4 4-2 3c1 3 4 6 7 7l3-2 4 4-3 3C10 21 3 14 2 6l3-3Z"></path></svg> 0900 000 000</p><p data-footer-contact="hours"><svg aria-hidden="true" class="icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg> 06:00 – 23:00, mỗi ngày</p></div>
+          </div>
+          <div class="container footer-bottom"><span>© — Smash Club</span><span>Chơi hết mình. Kết nối đam mê.</span></div>
+        </footer>
+      </div>
+    </div>
+    <template id="modal-shell-template">
+      <dialog class="modal">
+        <div class="modal-heading">
+          <div><span class="eyebrow">SMASH CLUB</span><h2 data-modal-title=""></h2></div>
+          <button aria-label="Đóng hộp thoại" class="icon-button" data-close="" type="button"><svg aria-hidden="true" class="icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"></path></svg></button>
+        </div>
+        <div class="modal-content"></div>
+      </dialog>
+    </template>
+    <template id="confirm-template">
+      <p class="muted" data-confirm-message=""></p>
+      <p class="form-error" role="alert"></p>
+      <div class="modal-actions"><button class="button secondary" data-close="" type="button">Quay lại</button><button class="button danger" data-confirm="" type="button">Xác nhận</button></div>
+    </template>
+    <template id="empty-template">
+      <div class="empty-state"><svg aria-hidden="true" class="icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="m16 16 5 5"></path></svg><h3>Chưa tìm thấy kết quả</h3><p data-empty-message=""></p><a class="button" data-empty-action="" hidden=""></a></div>
+    </template>
+    <template id="booking-form-template">
+      <form class="form-grid" id="booking-form">
+        <label>Khách hàng<select name="customerId" required=""><option value="">Chọn khách hàng</option></select></label>
+        <label>Sân cầu lông<select name="courtId" required=""></select></label>
+        <label>Ngày sử dụng<input name="date" required="" type="date"/></label>
+        <label>Phương thức thanh toán<select name="method"><option selected="" value="cash">Tiền mặt</option><option value="bank">Chuyển khoản</option></select></label>
+        <label>Giờ bắt đầu<select name="start" required=""><option value="06:00">06:00</option><option value="07:00">07:00</option><option value="08:00">08:00</option><option value="09:00">09:00</option><option value="10:00">10:00</option><option value="11:00">11:00</option><option value="12:00">12:00</option><option value="13:00">13:00</option><option value="14:00">14:00</option><option value="15:00">15:00</option><option value="16:00">16:00</option><option value="17:00">17:00</option><option selected="" value="18:00">18:00</option><option value="19:00">19:00</option><option value="20:00">20:00</option><option value="21:00">21:00</option><option value="22:00">22:00</option></select></label>
+        <label>Giờ kết thúc<select name="end" required=""><option value="07:00">07:00</option><option value="08:00">08:00</option><option value="09:00">09:00</option><option value="10:00">10:00</option><option value="11:00">11:00</option><option value="12:00">12:00</option><option value="13:00">13:00</option><option value="14:00">14:00</option><option value="15:00">15:00</option><option value="16:00">16:00</option><option value="17:00">17:00</option><option value="18:00">18:00</option><option selected="" value="19:00">19:00</option><option value="20:00">20:00</option><option value="21:00">21:00</option><option value="22:00">22:00</option><option value="23:00">23:00</option></select></label>
+        <label class="span-2">Mã khuyến mãi<input maxlength="30" name="promoCode" placeholder="Ví dụ: CHAO10"/></label>
+        <div class="span-2">
+          <details>
+            <summary class="text-button">Dịch vụ đi kèm</summary>
+            <div data-service-inputs=""></div>
+          </details>
+        </div>
+        <label class="span-2">Ghi chú<textarea maxlength="500" name="note" rows="2"></textarea></label>
+        <div class="notice span-2" id="booking-quote">Đang tính tiền...</div>
+        <p class="form-error span-2" role="alert"></p>
+        <div class="modal-actions"><button class="button secondary" data-close="" type="button">Hủy</button><button class="button" type="submit"><svg aria-hidden="true" class="icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"></path></svg> Lưu đặt sân</button></div>
+      </form>
+    </template>
+    <template id="booking-details-template">
+      <div class="detail-grid">
+        <div><span>Mã đặt sân</span><strong class="table-id" data-booking-field="id">—</strong></div>
+        <div><span>Trạng thái</span><strong data-booking-field="status">—</strong></div>
+        <div><span>Khách hàng</span><strong data-booking-field="customer">—</strong><small class="muted" data-booking-phone=""></small></div>
+        <div><span>Sân cầu lông</span><strong data-booking-field="court">—</strong></div>
+        <div><span>Ngày sử dụng</span><strong data-booking-field="date">—</strong></div>
+        <div><span>Khung giờ</span><strong data-booking-field="time">—</strong></div>
+        <div><span>Ngày tạo</span><strong data-booking-field="created">—</strong></div>
+        <div><span>Thanh toán</span><strong data-booking-field="payment">—</strong></div>
+      </div>
+      <div class="detail-grid" data-booking-note-block hidden>
+        <div class="description"><span>Ghi chú</span><p data-booking-note=""></p></div>
+      </div>
+      <hr/>
+      <h3>Dịch vụ đi kèm</h3>
+      <div class="table-wrap" data-booking-services>
+        <table class="data-table">
+          <thead>
+            <tr><th>Dịch vụ</th><th>Số lượng</th><th>Đơn giá</th><th>Thành tiền</th></tr>
+          </thead>
+          <tbody data-service-rows=""></tbody>
+        </table>
+      </div>
+      <p class="muted section-gap" data-no-services="">Chưa có dịch vụ đi kèm.</p>
+      <div class="invoice-totals">
+        <div class="summary-line"><span>Tiền thuê sân</span><strong data-booking-field="courtFee">—</strong></div>
+        <div class="summary-line"><span>Tiền dịch vụ</span><strong data-booking-field="serviceFee">—</strong></div>
+        <div class="summary-line"><span>Giảm giá</span><strong data-booking-field="discount">—</strong></div>
+        <div class="summary-line total"><span>Tổng thanh toán</span><strong data-booking-field="total">—</strong></div>
+      </div>
+    </template>
+    <template id="booking-dialog-template">
+      <div data-booking-details=""></div>
+      <p class="form-error" role="alert"></p>
+      <div class="modal-actions"><button class="button secondary" data-cancel="">Hủy đặt sân</button><button class="button secondary" data-edit="">Chỉnh sửa</button><button class="button secondary" data-services="">Thêm dịch vụ</button><button class="button secondary" data-invoice="">Xem / lập hóa đơn</button><button class="button" data-transition="confirmed">Xác nhận đặt sân</button><button class="button" data-transition="in_use">Nhận sân</button><button class="button" data-transition="completed">Trả sân &amp; lập hóa đơn</button></div>
+    </template>
+    <template id="services-form-template">
+      <form id="services-form">
+        <div data-service-inputs=""></div>
+        <p class="hint section-gap">Nhập tổng số lượng cần dùng, bao gồm dịch vụ đã chọn trước đó.</p>
+        <p class="form-error section-gap" role="alert"></p>
+        <div class="modal-actions"><button class="button secondary" data-close="" type="button">Quay lại</button><button class="button">Lưu dịch vụ</button></div>
+      </form>
+    </template>
+    <template id="payment-form-template">
+      <form id="payment-form">
+        <p class="muted" data-payment-label=""></p>
+        <div class="summary-line total"><span>Số tiền</span><strong data-payment-total="">—</strong></div>
+        <label class="payment-choice"><input checked="" name="method" type="radio" value="cash"/><span><strong>Tiền mặt</strong><small>Ghi nhận đã thu tại quầy</small></span></label>
+        <label class="payment-choice"><input name="method" type="radio" value="bank"/><span><strong>Chuyển khoản</strong><small>Chỉ ghi nhận mô phỏng, không chuyển tiền thật</small></span></label>
+        <p class="form-error" role="alert"></p>
+        <div class="modal-actions"><button class="button secondary" data-close="" type="button">Quay lại</button><button class="button">Xác nhận đã thanh toán</button></div>
+      </form>
+    </template>
+    <template id="invoice-template">
+      <article class="print-invoice"><div class="invoice-brand"><a aria-label="Smash Club, trang chủ" class="brand" href="../../index.html"><span class="brand-mark"><svg aria-hidden="true" class="icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewBox="0 0 24 24"><rect height="16" rx="2" width="18" x="3" y="4"></rect><path d="M3 12h18M8 4v16M16 4v16M8 8h8M8 16h8"></path></svg></span><span data-brand-label>smash<span class="brand-dot">.</span><small>CÂU LẠC BỘ CẦU LÔNG</small></span></a><div><h3>HÓA ĐƠN</h3><p data-invoice-label="">—</p></div></div><p class="muted" data-invoice-address=""></p><hr><div class="detail-grid"><div><span>Khách hàng</span><strong data-invoice-field="customer">—</strong></div><div><span>Nhân viên lập</span><strong data-invoice-field="employee">—</strong></div><div><span>Mã đặt sân</span><strong data-invoice-field="bookingId">—</strong></div><div><span>Thanh toán</span><span class="" data-invoice-field="status">—</span></div></div><hr/><div class="table-wrap"><table class="data-table"><thead><tr><th>Nội dung</th><th>Số lượng</th><th>Thành tiền</th></tr></thead><tbody data-invoice-rows=""></tbody></table></div><div class="invoice-totals"><div class="summary-line"><span>Tiền thuê sân</span><strong data-invoice-field="courtFee">—</strong></div><div class="summary-line"><span>Tiền dịch vụ</span><strong data-invoice-field="serviceFee">—</strong></div><div class="summary-line"><span>Giảm giá</span><strong data-invoice-field="discount">—</strong></div><div class="summary-line total"><span>Tổng cộng</span><strong data-invoice-field="total">—</strong></div></div><p class="hint section-gap">Cảm ơn bạn đã chọn <span data-setting-name>Smash Club</span>. Hóa đơn mẫu phục vụ trải nghiệm Frontend.</p></article>
+      <div class="modal-actions"><button class="button secondary" data-print=""><svg aria-hidden="true" class="icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewBox="0 0 24 24"><path d="M7 8V3h10v5M7 17H3V8h18v9h-4M7 14h10v7H7v-7Z"></path></svg> In hóa đơn</button><button class="button" data-pay="">Thanh toán</button></div>
+    </template>
+    <div aria-live="polite" id="toasts"></div>
+    <div id="page-error" hidden>
+      <div class="error-state"><h1>Chưa thể tải trang</h1><p data-error-message=""></p><button class="button" id="retry-page">Thử lại</button></div>
+    </div>
+    <noscript><p>Vui lòng bật JavaScript để tải dữ liệu và sử dụng các chức năng tương tác.</p></noscript>
+  </body>
 </html>

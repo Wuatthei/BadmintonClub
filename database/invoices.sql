@@ -1,0 +1,42 @@
+-- Chay trong phpMyAdmin sau khi da kiem tra database dich.
+-- Chi tao bang invoices moi; khong ghi/xoa du lieu users, courts, bookings.
+USE badminton_management;
+
+CREATE TABLE invoices (
+  id INT NOT NULL AUTO_INCREMENT,
+  invoice_code VARCHAR(20) NOT NULL,
+  booking_id INT NOT NULL,
+  booking_code VARCHAR(20) NOT NULL,
+  customer_id INT NOT NULL,
+  customer_name VARCHAR(100) NOT NULL,
+  customer_phone VARCHAR(15) NOT NULL,
+  court_id INT NOT NULL,
+  court_code VARCHAR(20) NOT NULL,
+  court_name VARCHAR(100) NOT NULL,
+  booking_date DATE NOT NULL,
+  start_time TIME NOT NULL,
+  end_time TIME NOT NULL,
+  court_fee DECIMAL(12,2) NOT NULL,
+  service_fee DECIMAL(12,2) NOT NULL DEFAULT 0.00,
+  discount DECIMAL(12,2) NOT NULL DEFAULT 0.00,
+  total_amount DECIMAL(12,2) NOT NULL,
+  status ENUM('issued','paid') NOT NULL DEFAULT 'issued',
+  payment_method ENUM('cash','bank') NOT NULL,
+  issued_by INT NOT NULL,
+  issuer_name VARCHAR(100) NOT NULL,
+  issued_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_invoices_code (invoice_code),
+  UNIQUE KEY uq_invoices_booking (booking_id),
+  KEY idx_invoices_issued (issued_at,id),
+  KEY idx_invoices_customer (customer_id),
+  KEY idx_invoices_court (court_id),
+  KEY idx_invoices_issuer (issued_by),
+  CONSTRAINT fk_invoices_booking FOREIGN KEY (booking_id) REFERENCES bookings(id),
+  CONSTRAINT fk_invoices_customer FOREIGN KEY (customer_id) REFERENCES users(id),
+  CONSTRAINT fk_invoices_court FOREIGN KEY (court_id) REFERENCES courts(id),
+  CONSTRAINT fk_invoices_issuer FOREIGN KEY (issued_by) REFERENCES users(id),
+  CONSTRAINT chk_invoices_amounts CHECK (court_fee >= 0 AND service_fee >= 0 AND discount >= 0 AND discount <= court_fee + service_fee AND total_amount >= 0 AND total_amount = court_fee + service_fee - discount),
+  CONSTRAINT chk_invoices_time CHECK (start_time >= '00:00:00' AND end_time <= '24:00:00' AND start_time < end_time)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

@@ -1,25 +1,159 @@
 <!doctype html>
 <html lang="vi">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Smash Club – đặt sân cầu lông và quản lý hoạt động sân. Website Frontend trải nghiệm bằng dữ liệu mẫu.">
-  <meta name="theme-color" content="#15803d">
-  <title>Nhân viên · Smash Club</title>
-  <link rel="icon" href="../../frontend/assets/icons/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="../../frontend/assets/css/reset.css">
-  <link rel="stylesheet" href="../../frontend/assets/css/variables.css">
-  <link rel="stylesheet" href="../../frontend/assets/css/common.css">
-  <link rel="stylesheet" href="../../frontend/assets/css/components.css">
-  <link rel="stylesheet" href="../../frontend/assets/css/auth.css">
-  <link rel="stylesheet" href="../../frontend/assets/css/admin.css">
-  <link rel="stylesheet" href="../../frontend/assets/css/staff.css">
-  <link rel="stylesheet" href="../../frontend/assets/css/customer.css">
-  <link rel="stylesheet" href="../../frontend/assets/css/responsive.css">
-  <script type="module" src="../../frontend/assets/js/app.js?v=staff-20261201"></script>
+  <head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<meta content="Smash Club – đặt sân cầu lông và quản lý hoạt động sân. Website Frontend trải nghiệm bằng dữ liệu mẫu." name="description"/>
+<meta content="#15803d" name="theme-color"/>
+<title>Nhân viên · Smash Club</title>
+<link href="../../frontend/assets/icons/favicon.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../frontend/assets/css/reset.css" rel="stylesheet"/>
+<link href="../../frontend/assets/css/variables.css" rel="stylesheet"/>
+<link href="../../frontend/assets/css/common.css" rel="stylesheet"/>
+<link href="../../frontend/assets/css/components.css" rel="stylesheet"/>
+<link href="../../frontend/assets/css/auth.css" rel="stylesheet"/>
+<link href="../../frontend/assets/css/admin.css" rel="stylesheet"/>
+<link href="../../frontend/assets/css/staff.css" rel="stylesheet"/>
+<link href="../../frontend/assets/css/customer.css" rel="stylesheet"/>
+<link href="../../frontend/assets/css/responsive.css" rel="stylesheet"/>
+<script src="../../frontend/assets/js/app.js?v=employees-20261203" type="module"></script>
 </head>
-<body data-page="employees" data-role="admin">
-  <div id="app"><div class="loading-state" role="status"><span class="spinner"></span><p>Đang chuẩn bị sân đấu...</p></div></div>
-  <noscript><p>Vui lòng bật JavaScript để sử dụng giao diện đặt sân.</p></noscript>
-</body>
+  <body data-page="employees" data-role="admin" data-layout="static">
+    <div id="app">
+      <div class="admin-layout">
+        <button aria-label="Đóng điều hướng" class="sidebar-shade"></button>
+        <aside class="sidebar">
+          <a aria-label="Smash Club, trang chủ" class="brand" href="../../index.html"><span class="brand-mark"><svg aria-hidden="true" class="icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewBox="0 0 24 24"><rect height="16" rx="2" width="18" x="3" y="4"></rect><path d="M3 12h18M8 4v16M16 4v16M8 8h8M8 16h8"></path></svg></span><span data-brand-label="">smash<span class="brand-dot">.</span><small>CÂU LẠC BỘ CẦU LÔNG</small></span></a>
+          <div class="workspace-label">
+            <span class="workspace-avatar">SC</span>
+            <div>Smash Club<small>Quản trị viên</small></div>
+            <span class="demo-tag">MẪU</span>
+          </div>
+          <nav aria-label="Điều hướng quản trị"><p class="nav-group">VẬN HÀNH</p><a class="nav-item" href="../../frontend/admin/dashboard.html"><svg aria-hidden="true" class="icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewBox="0 0 24 24"><rect height="7" rx="1.5" width="7" x="3" y="3"></rect><rect height="7" rx="1.5" width="7" x="14" y="3"></rect><rect height="7" rx="1.5" width="7" x="3" y="14"></rect><rect height="7" rx="1.5" width="7" x="14" y="14"></rect></svg><span>Tổng quan</span></a><a class="nav-item" href="../../frontend/admin/booking-calendar.html"><svg aria-hidden="true" class="icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewBox="0 0 24 24"><rect height="16" rx="2" width="18" x="3" y="5"></rect><path d="M7 3v4M17 3v4M3 10h18M7 14h2M15 14h2M7 17h2"></path></svg><span>Lịch đặt sân</span><span class="nav-new">Lịch</span></a><a class="nav-item" href="../../frontend/admin/bookings.html"><svg aria-hidden="true" class="icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewBox="0 0 24 24"><path d="M5 3h14v18l-3-2-4 2-4-2-3 2V3Z M8 7h8M8 11h8M8 15h4"></path></svg><span>Quản lý đặt sân</span></a><a class="nav-item" href="../../frontend/admin/courts.html"><svg aria-hidden="true" class="icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewBox="0 0 24 24"><rect height="16" rx="2" width="18" x="3" y="4"></rect><path d="M3 12h18M8 4v16M16 4v16M8 8h8M8 16h8"></path></svg><span>Sân cầu lông</span></a><a class="nav-item" href="../../frontend/admin/time-slots.html"><svg aria-hidden="true" class="icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg><span>Khung giờ &amp; giá</span></a><p class="nav-group">QUẢN LÝ</p><a class="nav-item" href="../../frontend/admin/customers.html"><svg aria-hidden="true" class="icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewBox="0 0 24 24"><path d="M3 21v-2a5 5 0 0 1 5-5h3a5 5 0 0 1 5 5v2M17 4a4 4 0 0 1 0 8M21 21v-2a5 5 0 0 0-3-4"></path><circle cx="9.5" cy="7" r="4"></circle></svg><span>Khách hàng</span></a><a aria-current="page" class="nav-item active" href="../../frontend/admin/employees.html"><svg aria-hidden="true" class="icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"></circle><path d="M4 21v-2a7 7 0 0 1 7-7h2a7 7 0 0 1 7 7v2"></path></svg><span>Nhân viên</span></a><a class="nav-item" href="../../frontend/admin/services.html"><svg aria-hidden="true" class="icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewBox="0 0 24 24"><rect height="14" rx="2" width="16" x="4" y="7"></rect><path d="M9 8V6a3 3 0 0 1 6 0v2"></path></svg><span>Dịch vụ</span></a><p class="nav-group">TÀI CHÍNH</p><a class="nav-item" href="../../frontend/admin/invoices.html"><svg aria-hidden="true" class="icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewBox="0 0 24 24"><path d="M5 3h14v18l-3-2-4 2-4-2-3 2V3Z M8 7h8M8 11h8M8 15h4"></path></svg><span>Hóa đơn</span></a><a class="nav-item" href="../../frontend/admin/payments.html"><svg aria-hidden="true" class="icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewBox="0 0 24 24"><path d="M20 7H5a2 2 0 0 1 0-4h13v4M3 5v14a2 2 0 0 0 2 2h15V7M20 12h-5v5h5"></path></svg><span>Thanh toán</span></a><a class="nav-item" href="../../frontend/admin/promotions.html"><svg aria-hidden="true" class="icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewBox="0 0 24 24"><path d="m3 12 9-9h8v8l-9 10-8-9Z"></path><circle cx="16" cy="7" r="1"></circle></svg><span>Khuyến mãi</span></a><a class="nav-item" href="../../frontend/admin/reports.html"><svg aria-hidden="true" class="icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewBox="0 0 24 24"><path d="M4 3v18h17M8 16v-5M13 16V7M18 16v-9"></path></svg><span>Báo cáo &amp; thống kê</span></a><p class="nav-group">HỆ THỐNG</p><a class="nav-item" href="../../frontend/admin/settings.html"><svg aria-hidden="true" class="icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewBox="0 0 24 24"><path d="m12 3 3 2 4 1 1 4 1 2-2 3-1 4-4 1-2 1-3-2-4-1-1-4-1-2 2-3 1-4 4-1 2-1Z"></path><circle cx="12" cy="12" r="3"></circle></svg><span>Cài đặt hệ thống</span></a></nav>
+          <div class="sidebar-bottom">
+            <div class="support-card"><svg aria-hidden="true" class="icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewBox="0 0 24 24"><path d="M20 3c-1 12-4 16-10 16C0 19 5 6 20 3ZM5 21 16 9"></path></svg><strong>Mỗi trận đấu, một niềm vui.</strong><span>Sẵn sàng cho một ngày năng động!</span><a href="../../index.html">Xem website khách hàng</a></div>
+            <button class="nav-item logout-button"><svg aria-hidden="true" class="icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewBox="0 0 24 24"><path d="M10 4H4v16h6M14 8l4 4-4 4M8 12h10"></path></svg><span>Đăng xuất</span></button>
+          </div>
+        </aside>
+        <div class="admin-main">
+          <header class="admin-header">
+            <div class="header-start">
+              <button aria-expanded="true" aria-label="Thu gọn điều hướng" class="icon-button" id="sidebar-toggle"><svg aria-hidden="true" class="icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"></path></svg></button>
+              <div class="breadcrumb"><span>Quản trị</span><svg aria-hidden="true" class="icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"></path></svg><strong>Nhân viên</strong></div>
+            </div>
+            <div class="header-end">
+              <form class="global-search" id="global-search"><svg aria-hidden="true" class="icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="m16 16 5 5"></path></svg><input aria-label="Tìm đơn đặt sân" name="q" placeholder="Tìm mã đặt sân, khách hàng..."/><kbd>↵</kbd></form>
+              <details class="notification-menu">
+                <summary aria-label="Xem thông báo" class="icon-button"><svg aria-hidden="true" class="icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M9 21h6"></path></svg><span class="notification-dot"></span></summary>
+                <div class="dropdown"><strong>Thông báo vận hành</strong><p>Các yêu cầu mới đang chờ bạn xác nhận.</p><a href="../../frontend/admin/bookings.html?status=pending">Xem đặt sân chờ xác nhận</a></div>
+              </details>
+              <span class="header-divider"></span>
+              <details class="account-menu">
+                <summary><span class="avatar" data-user-avatar="">—</span><span class="account-copy"><strong data-user-name="">—</strong><small>Quản trị viên</small></span><svg aria-hidden="true" class="icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"></path></svg></summary>
+                <div class="dropdown"><a href="../../frontend/admin/profile.html">Thông tin cá nhân</a><a href="../../index.html">Website khách hàng</a><button class="logout-button">Đăng xuất</button></div>
+              </details>
+            </div>
+          </header>
+          <main class="admin-content" id="page-content">
+            <div class="page-heading">
+              <div>
+                <div class="eyebrow">KHÔNG GIAN QUẢN LÝ</div>
+                <h1>Nhân viên</h1>
+                <p>Đội ngũ tận tâm tạo nên những buổi chơi trọn vẹn.</p>
+              </div>
+              <div class="heading-actions"><button class="button" id="add-record"><svg aria-hidden="true" class="icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></svg> Thêm nhân viên</button></div>
+            </div>
+            <section class="panel table-panel">
+              <div class="table-toolbar">
+                <div class="search-input"><svg aria-hidden="true" class="icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="m16 16 5 5"></path></svg><input aria-label="Tìm kiếm nhân viên" id="table-search" placeholder="Tìm kiếm nhân viên..." type="search"/></div>
+                <div class="table-filters"><select aria-label="Lọc theo trạng thái" id="filter-status"><option value="">Tất cả trạng thái</option><option value="active">Đang hoạt động</option><option value="inactive">Ngừng hoạt động</option><option value="blocked">Đã khóa</option></select><button aria-label="Xóa bộ lọc" class="icon-button" id="clear-filter" title="Xóa bộ lọc"><svg aria-hidden="true" class="icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"></path></svg></button></div>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr><th><button data-sort="id" title="Sắp xếp theo Mã nhân viên" type="button">Mã nhân viên<span aria-hidden="true">↕</span></button></th><th><button data-sort="name" title="Sắp xếp theo Họ và tên" type="button">Họ và tên<span aria-hidden="true">↕</span></button></th><th><button data-sort="phone" title="Sắp xếp theo Số điện thoại" type="button">Số điện thoại<span aria-hidden="true">↕</span></button></th><th><button data-sort="email" title="Sắp xếp theo Email" type="button">Email<span aria-hidden="true">↕</span></button></th><th><button data-sort="position" title="Sắp xếp theo Chức vụ" type="button">Chức vụ<span aria-hidden="true">↕</span></button></th><th><button data-sort="joined" title="Sắp xếp theo Ngày tạo tài khoản" type="button">Ngày tạo tài khoản<span aria-hidden="true">↕</span></button></th><th><button data-sort="status" title="Sắp xếp theo Trạng thái" type="button">Trạng thái<span aria-hidden="true">↕</span></button></th><th>Thao tác</th></tr>
+                  </thead>
+                  <tbody id="data-rows"></tbody>
+                </table>
+              </div>
+              <div id="table-empty"></div>
+              <div class="table-pagination">
+                <span id="result-count">Đang tải dữ liệu...</span>
+                <div class="pagination-buttons" id="pagination"></div>
+              </div>
+            </section>
+            <p class="hint section-gap">Mỗi nhân viên là một tài khoản đăng nhập có vai trò Nhân viên. Ngày hiển thị là ngày tạo tài khoản.</p>
+          </main>
+          <footer class="admin-footer"><span>© — Smash Club. Cùng nhau chinh phục sân đấu.</span><span>Giao diện trải nghiệm · Dữ liệu mẫu</span></footer>
+        </div>
+      </div>
+    </div>
+    <template id="modal-shell-template">
+      <dialog class="modal">
+        <div class="modal-heading">
+          <div><span class="eyebrow">SMASH CLUB</span><h2 data-modal-title=""></h2></div>
+          <button aria-label="Đóng hộp thoại" class="icon-button" data-close="" type="button"><svg aria-hidden="true" class="icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"></path></svg></button>
+        </div>
+        <div class="modal-content"></div>
+      </dialog>
+    </template>
+    <template id="confirm-template">
+      <p class="muted" data-confirm-message=""></p>
+      <p class="form-error" role="alert"></p>
+      <div class="modal-actions"><button class="button secondary" data-close="" type="button">Quay lại</button><button class="button danger" data-confirm="" type="button">Xác nhận</button></div>
+    </template>
+    <template id="empty-template">
+      <div class="empty-state"><svg aria-hidden="true" class="icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="m16 16 5 5"></path></svg><h3>Chưa tìm thấy kết quả</h3><p data-empty-message=""></p><a class="button" data-empty-action="" hidden=""></a></div>
+    </template>
+    <template id="create-employee-template">
+      <form class="form-grid" id="create-employee-form">
+        <label><span>Họ và tên</span><input autocomplete="name" maxlength="100" name="full_name" required="" type="text"/></label>
+        <label><span>Số điện thoại</span><input autocomplete="tel" maxlength="10" name="phone" pattern="0[0-9]{9}" required="" title="10 chữ số, bắt đầu bằng 0" type="tel"/></label>
+        <label><span>Chức vụ</span><input readonly="" type="text" value="Nhân viên"/></label>
+        <label><span>Email</span><input autocomplete="email" maxlength="255" name="email" required="" type="email"/></label>
+        <label><span>Trạng thái</span><select name="status" required=""><option value="active">Đang hoạt động</option><option value="inactive">Ngừng hoạt động</option><option value="blocked">Đã khóa</option></select></label>
+        <label><span>Mật khẩu</span><input autocomplete="new-password" minlength="8" name="password" required="" type="password"/></label>
+        <label><span>Xác nhận mật khẩu</span><input autocomplete="new-password" minlength="8" name="confirm_password" required="" type="password"/></label>
+        <p class="form-error span-2" role="alert"></p>
+        <div class="modal-actions"><button class="button secondary" data-close="" type="button">Hủy</button><button class="button" type="submit">Lưu thông tin</button></div>
+      </form>
+    </template>
+    <template id="edit-employee-template">
+      <form class="form-grid" id="edit-employee-form">
+        <label><span>Họ và tên</span><input autocomplete="name" maxlength="100" name="full_name" required="" type="text"/></label>
+        <label><span>Số điện thoại</span><input autocomplete="tel" maxlength="10" name="phone" pattern="0[0-9]{9}" required="" title="10 chữ số, bắt đầu bằng 0" type="tel"/></label>
+        <label><span>Chức vụ</span><input readonly="" type="text" value="Nhân viên"/></label>
+        <label><span>Email</span><input autocomplete="email" maxlength="255" name="email" required="" type="email"/></label>
+        <label><span>Ngày tạo tài khoản</span><input name="joined" readonly="" type="text"/></label>
+        <label><span>Trạng thái</span><input name="account_status" readonly="" type="text"/></label>
+        <p class="form-error span-2" role="alert"></p>
+        <div class="modal-actions"><button class="button secondary" data-close="" type="button">Hủy</button><button class="button" type="submit">Lưu thay đổi</button></div>
+      </form>
+    </template>
+    <template id="employee-status-template">
+      <p class="muted" data-employee-status-description=""></p>
+      <p data-employee-identity=""></p>
+      <p class="form-error" role="alert"></p>
+      <div class="modal-actions"><button class="button secondary" data-close="" type="button">Quay lại</button><button class="button danger" data-confirm="" type="button">Xác nhận</button></div>
+    </template>
+    <template id="view-employee-template">
+      <div class="detail-grid">
+        <div><span>Mã nhân viên</span><strong data-employee-field="id"></strong></div>
+        <div><span>Họ và tên</span><strong data-employee-field="full_name"></strong></div>
+        <div><span>Số điện thoại</span><strong data-employee-field="phone"></strong></div>
+        <div><span>Email</span><strong data-employee-field="email"></strong></div>
+        <div><span>Chức vụ</span><strong data-employee-field="position"></strong></div>
+        <div><span>Ngày tạo tài khoản</span><strong data-employee-field="created_at"></strong></div>
+        <div><span>Trạng thái</span><strong data-employee-field="status"></strong></div>
+      </div>
+    </template>
+    <template id="record-details-template">
+      <div class="detail-grid" data-record-details=""></div>
+    </template>
+    <div aria-live="polite" id="toasts"></div>
+    <div id="page-error" hidden>
+      <div class="error-state"><h1>Chưa thể tải trang</h1><p data-error-message=""></p><button class="button" id="retry-page">Thử lại</button></div>
+    </div>
+    <noscript><p>Vui lòng bật JavaScript để tải dữ liệu và sử dụng các chức năng tương tác.</p></noscript>
+  </body>
 </html>

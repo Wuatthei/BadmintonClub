@@ -140,3 +140,72 @@ Trong các kiểm tra sau di chuyển, không quan sát thấy lỗi đường d
 - **Trình duyệt thực tế đạt:** đăng nhập tài khoản staff được chỉ định, hiển thị dashboard và menu nhân viên; tải lại vẫn giữ phiên; truy cập dashboard admin được đưa về dashboard staff; đăng xuất về login; Back sau logout không vào được trang staff. Không quan sát lỗi/cảnh báo console.
 - Cấu trúc MySQL và dấu vân tay của toàn bộ **23** tài khoản trước/sau khớp hoàn toàn. API đăng ký, logout, file PDO và CSS giữ nguyên.
 - Postman vẫn 23 request, đã bổ sung staff vào kiểm tra đường dẫn chuyển hướng. Khi thử staff, đặt expected_role=staff. Không đưa mật khẩu vào mã nguồn hoặc tài liệu.
+
+## Thêm sân Admin — 02/12/2026
+
+- Xác minh metadata chỉ đọc: courts khớp schema người dùng cung cấp, UNIQUE court_code, DECIMAL(12,2), InnoDB. Không DDL/DML trên MySQL trong nhiệm vụ.
+- 57/57 tình huống HTTP PHP Session/SQLite biệt lập đạt; endpoint nguyên bản, fixture chỉ thay cấu hình DB và ánh xạ khác biệt driver. Bao gồm quyền/trạng thái đọc lại từ DB, input, CSRF, ảnh ba định dạng, giới hạn 5 MiB, lỗi INSERT/đọc lại/commit và dọn ảnh. UNIQUE race là nhánh mô phỏng, không phải kiểm thử cạnh tranh MySQL thật.
+- 41/41 kiểm tra JavaScript với HTTP/DOM mô phỏng đạt, gồm bảng hiển thị response API, mã/ảnh/giá thập phân, không ghi mock và hồi quy auth.
+- 8 kiểm tra HTTP Apache thật đạt: 405/401, bảo vệ uploads 403, HTML/module 200, ảnh PNG thực trả nguyên byte với nosniff và file PHP probe thực bị chặn. Probe đã dọn riêng; thư mục ảnh trở lại rỗng. Courts 0 dòng, users 23 dòng; schema courts khớp trước/sau. Không tạo sân hoặc tài khoản thử trong MySQL. Chưa chạy collection Postman hoặc luồng Admin ghi sân trên Apache/MySQL thật.
+- Computer Use dừng kiểm tra Chrome do không xác định URL đủ chắc chắn; chưa xác nhận UI end-to-end bằng trình duyệt thật.
+- Danh sách sân vẫn là mẫu; hàng mới giữ trong bộ nhớ trang, không LocalStorage. Không thêm API đọc/sửa/xóa sân, không sửa CSS/auth/PDO/XAMPP hoặc thay đổi sẵn có của người dùng.
+
+Chi tiết contract, request Postman và các giới hạn: postman/CREATE_COURT_TESTS.md.
+
+## Sửa danh sách sân sau khi tải lại — 02/12/2026
+
+- Xác nhận hai sân người dùng tạo đã có trong courts. Chuyển trang quản lý sân Admin sang GET get_courts.php; thêm sân xong đọc lại danh sách. Không dùng/trộn LocalStorage mock cho danh sách này, không đổi nguồn các nghiệp vụ khác.
+- 20 kiểm tra endpoint bằng CLI + Session biệt lập đạt, bao gồm SELECT trên MySQL thật lặp lại trả đúng hai sân. Staff/customer bị từ chối bằng role/status trong DB. Dữ liệu và schema không đổi.
+- 53 kiểm tra JavaScript với HTTP/DOM mô phỏng đạt: tải ban đầu, thêm rồi refetch, tải lại trang, mapping ảnh/giá, bảng trống, lỗi không fallback mock và hồi quy tạo sân/auth.
+- Collection có 53 request; chưa chạy ứng dụng Postman hoặc xác nhận giao diện Chrome trực tiếp. Kiểm thử Backend đọc dữ liệu thật sử dụng Session thử riêng ngoài dự án, không tạo tài khoản hoặc sửa phiên thật.
+
+
+## Tái cấu trúc frontend 35 trang — 02/12/2026
+
+Phạm vi: 35 HTML, 14 JS (13 sửa + admin/courts.js mới), components.css, AGENTS.md và README.md. Giữ nguồn API/DB và các thay đổi người dùng có trước; không xóa/di chuyển trang hoặc thay dữ liệu MySQL. Kết quả đợt này cập nhật các giới hạn kiểm tra UI ghi ở các đợt cũ bên trên.
+
+### Kiểm tra cấu trúc và đường dẫn
+
+- 35/35 trang có main và cấu trúc giao diện trực tiếp trong #app; shell, form/bảng và modal template nằm trong HTML; không có dữ liệu sân/bản ghi mock hardcode trong tbody/card tĩnh. Không có inline style HTML. Không có ID trùng trong DOM chính (template được kiểm tra riêng khi mở).
+- 18/18 JavaScript qua kiểm tra cú pháp; 171 named import/re-export hợp lệ; dynamic import có đường dẫn tồn tại. 14 file JS thay đổi không còn chuỗi form/header/footer/aside, style= hoặc phép gán innerHTML cho #app/#page-content.
+- 47 đường dẫn tài nguyên/trang tĩnh duy nhất tồn tại; các đường dẫn API vẫn qua api.js và CONFIG/API_BASE_URL hiện hành. HTTP trên Apache và bảo toàn backend/MySQL được đối chiếu sau áp dụng.
+
+### Kiểm tra API HTTP trong môi trường biệt lập
+
+- 24/24 tình huống đạt với file API PHP nguyên bản; cấu hình thử kết nối SQLite và Session riêng ngoài dự án thật. Không dùng tài khoản thật, không ghi MySQL.
+- Đăng nhập/đọc PHP Session/logout của admin, staff, customer; sai mật khẩu; anonymous 401; staff/customer 403 với đọc/thêm sân; sau logout API bị từ chối.
+- Đăng ký customer hợp lệ và trùng dữ liệu; thêm sân kèm PNG, mã sân trùng, đọc lại giá thập phân/đường dẫn ảnh, HTTP ảnh 200 và chỉ có một bản ghi sau duplicate.
+- 35/35 HTML trả HTTP 200 trong fixture. Khác biệt driver UNIQUE được ánh xạ trong cấu hình thử, không sửa file API. Không coi đây là thử ghi MySQL hoặc kiểm thử Apache upload end-to-end.
+
+### Kiểm tra trình duyệt thực tế trên fixture
+
+- Mở toàn bộ 35 trang theo vai trò phù hợp, dùng PHP Session fixture. Không quan sát lỗi JavaScript ứng dụng/unhandled rejection trong các lần kiểm tra; console không ghi error/warn ứng dụng ở các nhóm đã xem.
+- Login cả ba vai trò và đích tương ứng; thông tin tài khoản trên header/profile; logout và hộp thoại; Staff truy cập Admin được trả về dashboard Staff; truy cập profile Staff sau logout chuyển login?next=...
+- Admin thêm sân từ modal HTML, lưu vào DB thử, tải lại vẫn hiển thị; giữ giá thập phân. Không ghi LocalStorage để giả dữ liệu sân SQL.
+- Admin: tải dashboard, timeline, bảng quản lý, báo cáo/cài đặt; mở 5 form thêm khách hàng/nhân viên/dịch vụ/khung giờ/khuyến mãi; tạo và lưu lịch mô phỏng; xem hóa đơn; Staff mở dịch vụ phát sinh, nhận/trả sân và hồ sơ. Các thao tác mô phỏng chỉ ở origin thử riêng.
+- Customer: tìm kiếm sân cho kết quả đúng, mở chi tiết/giờ trống/dịch vụ/liên hệ/hồ sơ/lịch sử/chi tiết/xác nhận; đi qua 7 bước đặt sân tới xác nhận và kiểm tra tạm tính. Không gửi xác nhận cuối của Customer; giới hạn personId sẵn có được giữ nguyên.
+- Auth: đăng ký rỗng báo lỗi, mở/đóng điều khoản; quên mật khẩu hiển thị rõ mô phỏng. Luồng đăng ký hợp lệ đã thử qua HTTP fixture, chưa submit hợp lệ bằng browser.
+- Quan sát desktop 1440px và màn hình hẹp/mobile 390px với CSS responsive sẵn có; menu/sidebar mở/đóng, bảng/timeline cuộn ngang. Chưa kiểm tra pixel từng trang tại mọi breakpoint hoặc in trên máy in thật. Không tuyên bố pixel-perfect hoặc mọi nhánh CRUD đều đã thử.
+
+### Giới hạn còn lại
+
+- Backend nghiệp vụ ngoài auth/thêm-đọc sân Admin chưa có; Customer vẫn dùng sân mẫu và chưa đồng bộ SQL. `api.js` hiện trả user.personId=null cho tài khoản SQL, khiến dữ liệu/hồ sơ Customer trong MockService không liên kết hoàn chỉnh. Đây là giới hạn có trước, không sửa API hoặc schema trong đợt này.
+- Chưa chạy ứng dụng Postman, gửi email/thanh toán thật, thử ghi trên MySQL production, kiểm thử mọi tổ hợp lọc/CRUD hay toàn bộ browser/thiết bị. Tài khoản và dữ liệu thử chỉ tồn tại trong fixture tách biệt.
+
+
+### Đối chiếu sau khi áp dụng vào dự án thật
+
+- 53 file frontend/tài liệu đã được áp dụng trực tiếp tại C:\xampp\htdocs\badminton-management; kiểm tra hash trước khi ghi để giữ thay đổi có trước. Không tạo/xóa/di chuyển API hoặc file trang. Các thay đổi Git sẵn có (kể cả LOGIN_TASK.md đã bị xóa trước nhiệm vụ) không được hoàn tác.
+- Apache localhost:9000 phục vụ đúng byte nội dung 73 file HTML/CSS/JS/SVG (HTTP 200); login/logout/create_court GET trả 405, get_courts thiếu phiên trả 401. 40 file còn lại trong baseline khớp, gồm 9 file backend.
+- Mở chi tiết sân công khai trên Apache thật: hiển thị dữ liệu mô phỏng hiện hành, ảnh, giờ trống, nội quy/giờ cơ sở. ID không tồn tại hiển thị empty state bên trong layout; không quan sát error/warn Console. Không đăng nhập hoặc ghi dữ liệu thật trong đợt smoke test Apache này.
+- Dấu vân tay dữ liệu và SHOW CREATE TABLE của cả hai bảng MySQL trước/sau khớp hoàn toàn; hiện có 23 users, 3 courts. Chỉ SELECT/SHOW, không DDL/DML.
+
+## Xem, sửa và xóa sân Admin — 03/12/2026
+
+Đã triển khai ba API riêng, modal HTML và tích hợp Fetch/MySQL; kiểm tra lại quyền từ users, CSRF, transaction và an toàn ảnh, chặn xóa có lịch sử. Giữ nguyên schema và ba sân MySQL đang có.
+
+Kiểm thử thực tế: 4 PHP lint, 4 JavaScript syntax check, 6 HTTP Apache (401/405), đọc schema/chi tiết MySQL và 4 native SQL PREPARE không ghi, 98/98 HTTP fixture PHP Session/SQLite. Trình duyệt fixture đã thử thêm/xem/sửa/thay ảnh, giá âm, hủy xóa, tìm/lọc, refresh, hiển thị văn bản an toàn và modal 390px; bản cuối trong tab sạch không có console error/warning. DELETE thành công thử bằng HTTP fixture, chưa xác nhận click xóa thành công trên trình duyệt. Chưa chạy ứng dụng Postman và chưa có tài khoản/quyền tạo sân tạm để test sửa/xóa thành công trên MySQL thật. Không coi fixture là kiểm thử end-to-end MySQL.
+
+Xem [postman/COURT_MANAGEMENT_TESTS.md](postman/COURT_MANAGEMENT_TESTS.md) để biết file, contract, Postman và phạm vi kiểm thử chi tiết.
+
+Kiểm tra cuối: 47/47 đối chiếu file triển khai, cú pháp, template không trùng ID, bảo toàn các file được giữ nguyên và checksum MySQL đạt; 101 script Postman hợp lệ về cú pháp. git diff --check trong phạm vi thay đổi không phát hiện lỗi whitespace.

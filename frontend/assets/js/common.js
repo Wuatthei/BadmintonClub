@@ -1,5 +1,5 @@
-import { request } from './api.js?v=staff-20261201';
-import { CONFIG, STATUS_LABELS } from './config.js';
+import { request } from './api.js?v=html-20261202';
+import { CONFIG, STATUS_LABELS } from './config.js?v=html-20261202';
 export { localDate, shiftDate } from './mock-data.js';
 
 export const ROOT = new URL('../../../', import.meta.url).pathname;
@@ -50,44 +50,18 @@ const paths = {
 export function icon(name, className = '') {
   return `<svg class="icon ${className}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name] || paths.court}</svg>`;
 }
-export function brand(settings = {}) {
-  const mark = settings.logo ? `<img src="${esc(settings.logo)}" alt="">` : icon('court');
-  const name = settings.name && settings.name !== 'Smash Club' ? esc(settings.name) : 'smash<span class="brand-dot">.</span>';
-  return `<a class="brand" href="${link('index.html')}" aria-label="${esc(settings.name || 'Smash Club')}, trang chủ"><span class="brand-mark">${mark}</span><span>${name}<small>CÂU LẠC BỘ CẦU LÔNG</small></span></a>`;
-}
+
 export function toast(message, type = 'success') {
   let container = $('#toasts');
   if (!container) { container = document.createElement('div'); container.id = 'toasts'; container.setAttribute('aria-live', 'polite'); document.body.append(container); }
   const item = document.createElement('div'); item.className = `toast ${type}`; item.textContent = message; container.append(item);
   setTimeout(() => item.remove(), 5000);
 }
-export function modal(title, content, options = {}) {
-  const previous = document.activeElement;
-  const dialog = document.createElement('dialog'); dialog.className = `modal ${options.wide ? 'wide' : ''}`;
-  dialog.innerHTML = `<div class="modal-heading"><div><span class="eyebrow">SMASH CLUB</span><h2>${esc(title)}</h2></div><button type="button" class="icon-button" data-close aria-label="Đóng hộp thoại">${icon('close')}</button></div><div class="modal-content">${content}</div>`;
-  document.body.append(dialog);
-  dialog.addEventListener('click', event => { if (event.target === dialog || event.target.closest('[data-close]')) dialog.close(); });
-  dialog.addEventListener('close', () => { dialog.remove(); previous?.focus(); }, { once: true });
-  dialog.showModal(); return dialog;
-}
-export function confirmDialog(title, message, onConfirm, label = 'Xác nhận') {
-  const dialog = modal(title, `<p class="muted">${esc(message)}</p><p class="form-error" role="alert"></p><div class="modal-actions"><button type="button" class="button secondary" data-close>Quay lại</button><button type="button" class="button danger" data-confirm>${esc(label)}</button></div>`);
-  $('[data-confirm]', dialog).onclick = async event => {
-    const button = event.currentTarget; button.disabled = true;
-    try { await onConfirm(); dialog.close(); } catch (error) { $('.form-error', dialog).textContent = error.message; button.disabled = false; }
-  };
-  return dialog;
-}
-export function heading(title, description, actions = '') {
-  return `<div class="page-heading"><div><div class="eyebrow">KHÔNG GIAN QUẢN LÝ</div><h1>${esc(title)}</h1><p>${esc(description)}</p></div><div class="heading-actions">${actions}</div></div>`;
-}
-export function empty(message = 'Chưa có dữ liệu phù hợp.', action = '') {
-  return `<div class="empty-state">${icon('search')}<h3>Chưa tìm thấy kết quả</h3><p>${esc(message)}</p>${action}</div>`;
-}
-export function errorState(error) {
-  $('#app').innerHTML = `<div class="error-state"><h1>Chưa thể tải trang</h1><p>${esc(error.message)}</p><button class="button" id="retry-page">Thử lại</button></div>`;
-  $('#retry-page').onclick = () => location.reload();
-}
+
+
+
+
+
 export function options(items, selected, placeholder = '') {
   return (placeholder ? `<option value="">${esc(placeholder)}</option>` : '') + items.map(item => {
     const value = typeof item === 'string' ? item : item.value ?? item.id;
@@ -112,34 +86,8 @@ export async function readImage(file) {
 export function imageSource(image) {
   return image?.startsWith('data:image/') ? image : asset(`images/${image || 'court-1.svg'}`);
 }
-export function renderAdminShell(user, page, title) {
-  const role = user.role;
-  const items = [
-    ['dashboard', 'Tổng quan', 'grid', 'VẬN HÀNH'], ['booking-calendar', 'Lịch đặt sân', 'calendar'],
-    ['bookings', 'Quản lý đặt sân', 'receipt'], ['courts', 'Sân cầu lông', 'court'], ['time-slots', 'Khung giờ & giá', 'clock'],
-    ['check-in', 'Nhận sân', 'check'], ['check-out', 'Trả sân & dịch vụ', 'bag'],
-    ['customers', 'Khách hàng', 'users', 'QUẢN LÝ'], ['employees', 'Nhân viên', 'user'], ['services', 'Dịch vụ', 'bag'],
-    ['invoices', 'Hóa đơn', 'receipt', 'TÀI CHÍNH'], ['payments', 'Thanh toán', 'wallet'], ['promotions', 'Khuyến mãi', 'tag'], ['reports', 'Báo cáo & thống kê', 'chart'],
-    ['settings', 'Cài đặt hệ thống', 'settings', 'HỆ THỐNG'],
-  ];
-  const staffPages = ['dashboard', 'booking-calendar', 'bookings', 'check-in', 'check-out', 'customers', 'invoices'];
-  const available = items.filter(item => role === 'staff' ? staffPages.includes(item[0]) : !['check-in', 'check-out'].includes(item[0]));
-  $('#app').innerHTML = `<div class="admin-layout"><button class="sidebar-shade" aria-label="Đóng điều hướng"></button><aside class="sidebar">${brand()}<div class="workspace-label"><span class="workspace-avatar">SC</span><div>Smash Club<small>${role === 'admin' ? 'Quản trị viên' : 'Nhân viên vận hành'}</small></div><span class="demo-tag">MẪU</span></div><nav aria-label="Điều hướng quản trị">${available.map(([key, label, symbol, group]) => `${group ? `<p class="nav-group">${group}</p>` : ''}<a href="${link(`frontend/${role}/${key}.html`)}" class="nav-item ${page === key ? 'active' : ''}" ${page === key ? 'aria-current="page"' : ''}>${icon(symbol)}<span>${label}</span>${key === 'booking-calendar' ? '<span class="nav-new">Lịch</span>' : ''}</a>`).join('')}</nav><div class="sidebar-bottom"><div class="support-card">${icon('leaf')}<strong>Mỗi trận đấu, một niềm vui.</strong><span>Sẵn sàng cho một ngày năng động!</span><a href="${link('index.html')}">Xem website khách hàng</a></div><button class="nav-item logout-button">${icon('logout')}<span>Đăng xuất</span></button></div></aside><div class="admin-main"><header class="admin-header"><div class="header-start"><button class="icon-button" id="sidebar-toggle" aria-label="Thu gọn điều hướng" aria-expanded="true">${icon('menu')}</button><div class="breadcrumb"><span>${role === 'admin' ? 'Quản trị' : 'Vận hành'}</span>${icon('chevron')}<strong>${esc(title)}</strong></div></div><div class="header-end"><form class="global-search" id="global-search">${icon('search')}<input name="q" aria-label="Tìm đơn đặt sân" placeholder="Tìm mã đặt sân, khách hàng..."><kbd>↵</kbd></form><details class="notification-menu"><summary class="icon-button" aria-label="Xem thông báo">${icon('bell')}<span class="notification-dot"></span></summary><div class="dropdown"><strong>Thông báo vận hành</strong><p>Các yêu cầu mới đang chờ bạn xác nhận.</p><a href="${link(`frontend/${role}/bookings.html?status=pending`)}">Xem đặt sân chờ xác nhận</a></div></details><span class="header-divider"></span><details class="account-menu"><summary>${avatar(user)}<span class="account-copy"><strong>${esc(user.name)}</strong><small>${role === 'admin' ? 'Quản trị viên' : 'Nhân viên'}</small></span>${icon('chevron')}</summary><div class="dropdown"><a href="${link(`frontend/${role}/profile.html`)}">Thông tin cá nhân</a><a href="${link('index.html')}">Website khách hàng</a><button class="logout-button">Đăng xuất</button></div></details></div></header><main id="page-content" class="admin-content"></main><footer class="admin-footer"><span>© ${new Date().getFullYear()} Smash Club. Cùng nhau chinh phục sân đấu.</span><span>Giao diện trải nghiệm · Dữ liệu mẫu</span></footer></div></div>`;
-  $('#sidebar-toggle').onclick = () => {
-    document.body.classList.toggle('sidebar-collapsed');
-    const compact = window.matchMedia('(max-width: 760px)').matches;
-    $('#sidebar-toggle').setAttribute('aria-expanded', String(compact === document.body.classList.contains('sidebar-collapsed')));
-  };
-  $('.sidebar-shade').onclick = () => { document.body.classList.remove('sidebar-collapsed'); $('#sidebar-toggle').setAttribute('aria-expanded', 'false'); };
-  $('#global-search').onsubmit = event => { event.preventDefault(); location.href = link(`frontend/${role}/bookings.html?q=${encodeURIComponent(new FormData(event.currentTarget).get('q'))}`); };
-  bindLogout();
-}
-export function renderCustomerShell(user, page) {
-  const nav = [['index.html', 'Trang chủ', 'home'], ['frontend/customer/courts.html', 'Sân cầu lông', 'courts'], ['frontend/customer/services.html', 'Dịch vụ', 'services'], ['frontend/customer/contact.html', 'Liên hệ', 'contact']];
-  $('#app').innerHTML = `<div class="customer-layout"><header class="site-header"><div class="container site-nav">${brand()}<button class="icon-button mobile-nav-toggle" aria-label="Mở điều hướng" aria-expanded="false">${icon('menu')}</button><nav class="public-nav" aria-label="Điều hướng chính">${nav.map(([path, label, key]) => `<a class="${page === key ? 'active' : ''}" href="${link(path)}">${label}</a>`).join('')}</nav><div class="public-actions">${user ? `<details class="account-menu"><summary>${avatar(user)}<span class="account-copy">${esc(user.name)}</span></summary><div class="dropdown">${user.role !== 'customer' ? `<a href="${link(`frontend/${user.role}/dashboard.html`)}">Trang quản lý</a>` : `<a href="${link('frontend/customer/my-bookings.html')}">Lịch đặt sân của tôi</a><a href="${link('frontend/customer/profile.html')}">Thông tin cá nhân</a>`}<button class="logout-button">Đăng xuất</button></div></details>` : `<a class="login-link" href="${link('login.html')}">Đăng nhập</a>`}<a class="button small" href="${link('frontend/customer/booking.html')}">Đặt sân ngay</a></div></div></header><main id="page-content"></main><footer class="site-footer"><div class="container footer-grid"><div>${brand()}<p>Nơi đam mê chạm sân.<br>Kết nối bạn bè qua từng đường cầu.</p><span class="footer-note">Website trải nghiệm sử dụng dữ liệu mẫu.</span></div><div><strong>Khám phá</strong><a href="${link('frontend/customer/courts.html')}">Hệ thống sân</a><a href="${link('frontend/customer/services.html')}">Dịch vụ & tiện ích</a><a href="${link('frontend/customer/my-bookings.html')}">Lịch đặt sân của tôi</a></div><div><strong>Đến sân cùng chúng tôi</strong><p>${icon('pin')} Khu thể thao mẫu, TP. Hồ Chí Minh</p><p>${icon('phone')} 0900 000 000</p><p>${icon('clock')} 06:00 – 23:00, mỗi ngày</p></div></div><div class="container footer-bottom"><span>© ${new Date().getFullYear()} Smash Club</span><span>Chơi hết mình. Kết nối đam mê.</span></div></footer></div>`;
-  $('.mobile-nav-toggle').onclick = event => { const open = document.body.classList.toggle('public-nav-open'); event.currentTarget.setAttribute('aria-expanded', String(open)); };
-  bindLogout();
-}
+
+
 // Chỉ xóa các khóa xác thực đã dùng trong dự án; giữ nguyên dữ liệu sân/đặt sân.
 function clearStoredAuthentication() {
   for (const name of ['localStorage', 'sessionStorage']) {
@@ -213,3 +161,92 @@ dateObserver.observe(document.body, { childList: true, subtree: true });
 document.addEventListener('input', event => { if (event.target.matches('input[type="date"]')) formatDateInputs(); });
 document.addEventListener('change', event => { if (event.target.matches('input[type="date"]')) formatDateInputs(); });
 document.addEventListener('click', () => queueMicrotask(formatDateInputs));
+
+export function cloneTemplate(id) {
+  const template = document.getElementById(id);
+  if (!(template instanceof HTMLTemplateElement)) throw new Error(`Thiếu mẫu HTML: ${id}`);
+  return template.content.cloneNode(true);
+}
+let modalSequence = 0;
+export function modal(title, template, options = {}) {
+  const previous = document.activeElement;
+  const fragment = cloneTemplate('modal-shell-template');
+  const dialog = fragment.querySelector('dialog');
+  dialog.classList.toggle('wide', Boolean(options.wide));
+  const titleNode = dialog.querySelector('[data-modal-title]');
+  titleNode.textContent = title; titleNode.id = `dialog-title-${++modalSequence}`;
+  dialog.setAttribute('aria-labelledby', titleNode.id);
+  dialog.querySelector('.modal-content').append(typeof template === 'string' ? cloneTemplate(template) : template);
+  document.body.append(dialog);
+  dialog.addEventListener('click', event => { if (event.target === dialog || event.target.closest('[data-close]')) dialog.close(); });
+  dialog.addEventListener('close', () => { dialog.remove(); previous?.focus(); }, { once: true });
+  dialog.showModal(); return dialog;
+}
+export function confirmDialog(title, message, onConfirm, label = 'Xác nhận') {
+  const dialog = modal(title, 'confirm-template');
+  $('[data-confirm-message]', dialog).textContent = message;
+  const button = $('[data-confirm]', dialog); button.textContent = label;
+  button.onclick = async () => {
+    if (button.disabled) return;
+    button.disabled = true;
+    try { await onConfirm(); dialog.close(); }
+    catch (error) { $('.form-error', dialog).textContent = error.message; button.disabled = false; }
+  };
+  return dialog;
+}
+export function empty(message = 'Chưa có dữ liệu phù hợp.', action = null) {
+  const fragment = cloneTemplate('empty-template');
+  fragment.querySelector('[data-empty-message]').textContent = message;
+  const linkNode = fragment.querySelector('[data-empty-action]');
+  if (action && typeof action === 'object') { linkNode.href = action.href; linkNode.textContent = action.label; linkNode.hidden = false; }
+  return fragment.firstElementChild.outerHTML;
+}
+export function errorState(error) {
+  const panel = $('#page-error');
+  $('[data-error-message]', panel).textContent = error.message;
+  panel.hidden = false;
+  if ($('#app')) $('#app').hidden = true;
+  $('#retry-page').onclick = () => location.reload();
+}
+export function bindShell(user, page) {
+  $$('[data-user-name]').forEach(node => { node.textContent = user?.name || ''; });
+  $$('[data-authenticated]').forEach(node => { node.hidden = !user; });
+  $$('[data-guest]').forEach(node => { node.hidden = Boolean(user); });
+  $$('[data-customer-link]').forEach(node => { node.hidden = user?.role !== 'customer'; });
+  $$('[data-management-link]').forEach(node => {
+    node.hidden = !user || user.role === 'customer';
+    if (user && user.role !== 'customer') node.href = link(`frontend/${user.role}/dashboard.html`);
+  });
+  $$('[data-user-avatar]').forEach(node => { node.outerHTML = avatar(user || { name: '' }).replace('class="avatar"', 'class="avatar" data-user-avatar'); });
+  const toggle = $('#sidebar-toggle');
+  if (toggle) toggle.onclick = () => {
+    document.body.classList.toggle('sidebar-collapsed');
+    toggle.setAttribute('aria-expanded', String(window.matchMedia('(max-width: 760px)').matches === document.body.classList.contains('sidebar-collapsed')));
+  };
+  if ($('.sidebar-shade')) $('.sidebar-shade').onclick = () => { document.body.classList.remove('sidebar-collapsed'); toggle.setAttribute('aria-expanded', 'false'); };
+  if ($('#global-search')) $('#global-search').onsubmit = event => { event.preventDefault(); location.href = link(`frontend/${user.role}/bookings.html?q=${encodeURIComponent(new FormData(event.currentTarget).get('q'))}`); };
+  if ($('.mobile-nav-toggle')) $('.mobile-nav-toggle').onclick = event => { const open = document.body.classList.toggle('public-nav-open'); event.currentTarget.setAttribute('aria-expanded', String(open)); };
+  if (toggle && window.matchMedia('(max-width: 760px)').matches) toggle.setAttribute('aria-expanded', 'false');
+  bindLogout(); formatDateInputs();
+}
+export function applySettings(settings) {
+  if (!settings) return;
+  $$('.brand').forEach(brandNode => {
+    brandNode.setAttribute('aria-label',`${settings.name || 'Smash Club'}, trang chủ`);
+    const label = $('[data-brand-label]', brandNode);
+    if (label) {
+      const first = [...label.childNodes].find(node => node.nodeType === Node.TEXT_NODE && node.textContent.trim());
+      if (first) first.textContent = settings.name === 'Smash Club' ? 'smash' : settings.name;
+      const dot = $('.brand-dot', label); if (dot) dot.hidden = settings.name !== 'Smash Club';
+    }
+    const mark = $('.brand-mark', brandNode);
+    if (settings.logo && mark) { mark.replaceChildren(); const image = document.createElement('img'); image.src = settings.logo; image.alt = ''; mark.append(image); }
+  });
+  $$('[data-setting-name]').forEach(node=>node.textContent=settings.name);
+  $$('[data-map-address]').forEach(node=>node.textContent=`Minh họa vị trí · ${settings.address}`);
+  const values = { address: settings.address, phone: settings.phone, email: settings.email, hours: `${settings.open} – ${settings.close}, mỗi ngày` };
+  $$('[data-footer-contact]').forEach(node => {
+    const symbol = node.querySelector('svg')?.cloneNode(true); node.replaceChildren(); if (symbol) node.append(symbol);
+    node.append(document.createTextNode(' ' + values[node.dataset.footerContact]));
+  });
+}

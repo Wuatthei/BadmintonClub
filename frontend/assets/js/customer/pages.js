@@ -1,10 +1,19 @@
-import { request } from '../api.js?v=staff-20261201';
-import { BOOKING_STATUS } from '../config.js';
-import { $, $$, esc, icon, brand, link, asset, money, formatDate, badge, imageSource, heading, empty, options, localDate, shiftDate, toast } from '../common.js?v=staff-20261201';
-import { bookingDetails, openBookingDetails } from '../admin/booking-actions.js';
+import { request } from '../api.js?v=customer-booking-20261204';
+
+import { $, $$, esc, link, money, formatDate, badge, imageSource, empty, localDate, toast } from '../common.js?v=html-20261202';
+import { bookingDetails, openBookingDetails } from '../admin/booking-actions.js?v=html-20261202';
+
+let courtReadGeneration = 0;
+function publicCourtImage(image) {
+  if (typeof image === 'string' && !image.includes('..') && /^(?:backend\/uploads\/courts\/court_[a-f0-9]{32}\.(?:jpg|png|webp)|frontend\/assets\/images\/[a-zA-Z0-9_/-]+\.(?:svg|jpg|jpeg|png|webp))$/.test(image)) return link(image);
+  if (typeof image === 'string' && /^[a-zA-Z0-9_-]+\.(?:svg|jpg|jpeg|png|webp)$/.test(image)) return imageSource(image);
+  return imageSource(null);
+}
+export const publicCourtRecord = row => ({ ...row, _databaseCourt: true, id: String(row.id), name: row.court_name, type: row.court_type === 'premium' ? 'Cao cấp' : 'Tiêu chuẩn', price: Number(row.price), description: row.description || '', imageUrl: publicCourtImage(row.image) });
+const courtPrice = court => court._databaseCourt ? new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND', maximumFractionDigits: 2 }).format(court.price) : money(court.price);
 
 export function courtCard(court) {
-  return `<article class="court-card"><div class="court-card-image"><img src="${imageSource(court.image)}" alt="Không gian ${esc(court.name)}" loading="lazy">${badge(court.status)}<span class="court-type">${esc(court.type)}</span></div><div class="court-card-body"><div class="court-card-title"><h3>${esc(court.name)}</h3><span>Thảm PVC · Trong nhà</span></div><p>${esc(court.description)}</p><div class="court-card-bottom"><div class="price">${money(court.price)}<small> / giờ, từ</small></div><div class="court-card-actions"><a class="button secondary" href="${link(`frontend/customer/court-detail.html?id=${encodeURIComponent(court.id)}`)}">Chi tiết</a>${court.status === 'active' ? `<a class="button light" href="${link(`frontend/customer/booking.html?court=${encodeURIComponent(court.id)}`)}">Đặt sân</a>` : ''}</div></div></div></article>`;
+  return `<article class="court-card"><div class="court-card-image"><img src="${esc(court._databaseCourt ? court.imageUrl : imageSource(court.image))}" alt="Không gian ${esc(court.name)}" loading="lazy">${badge(court.status)}<span class="court-type">${esc(court.type)}</span></div><div class="court-card-body"><div class="court-card-title"><h3>${esc(court.name)}</h3><span>${esc(court._databaseCourt ? court.court_code : 'Thảm PVC · Trong nhà')}</span></div><p>${esc(court.description)}</p><div class="court-card-bottom"><div class="price">${courtPrice(court)}<small> / giờ, từ</small></div><div class="court-card-actions"><a class="button secondary" href="${link(`frontend/customer/court-detail.html?id=${encodeURIComponent(court.id)}`)}">Chi tiết</a>${court.status === 'active' ? `<a class="button light" href="${link(`frontend/customer/booking.html?court=${encodeURIComponent(court.id)}`)}">Đặt sân</a>` : ''}</div></div></div></article>`;
 }
 export function serviceCards(data) {
   return data.services.filter(item => item.status === 'active').map(item => `<article class="service-card"><img src="${imageSource(item.image)}" alt="${esc(item.name)}" loading="lazy"><div><h3>${esc(item.name)}</h3><p>${esc(item.type)} · ${item.stock > 0 ? 'Sẵn sàng phục vụ' : 'Tạm hết'}</p><strong>${money(item.price)}</strong></div></article>`).join('');
@@ -12,62 +21,128 @@ export function serviceCards(data) {
 export async function renderCustomerPage(data, page) {
   const renderers = { home: renderHome, courts: renderCourts, 'court-detail': renderCourtDetail, services: renderServices, contact: renderContact, 'my-bookings': renderHistory, 'booking-detail': renderBookingDetail, 'booking-confirmation': renderConfirmation };
   const renderer = renderers[page]; if (!renderer) throw new Error('Trang chưa tồn tại.');
-  await renderer(data);
+  await renderer(data, ++courtReadGeneration);
 }
-function renderHome(data) {
-  $('#page-content').innerHTML = `<section class="hero"><div class="container hero-inner"><div class="hero-copy"><div class="hero-label"><i></i> KHÔNG GIAN CHO NHỮNG NGƯỜI YÊU CẦU LÔNG</div><h1>Nơi đam mê<br><em>chạm sân.</em></h1><p>Một sân đấu chất lượng. Một nhóm bạn đồng điệu.<br>Đặt khung giờ yêu thích và tận hưởng từng đường cầu cùng ${esc(data.settings.name)}.</p><div class="hero-buttons"><a class="button" href="${link('frontend/customer/booking.html')}">Đặt sân ngay</a><a class="button secondary" href="${link('frontend/customer/courts.html')}">Khám phá sân</a></div><div class="hero-social"><div class="avatar-stack"><span>MA</span><span>HN</span><span>TL</span><span>+</span></div><div><strong>Thêm đồng đội, thêm niềm vui.</strong>Cộng đồng yêu cầu lông tại Smash Club</div></div></div><div class="hero-art"><span class="hero-art-caption">SMASH CLUB / CHẠM SÂN, CHẠM ĐAM MÊ</span><span class="hero-art-badge">MỖI NGÀY · ${esc(data.settings.open)}–${esc(data.settings.close)}</span><img src="${asset('images/court-hero.svg')}" alt="Minh họa sân cầu lông trong nhà cùng hai người chơi"><div class="hero-float">${icon('check')}<div><strong>Sân đã sẵn sàng. Còn bạn?</strong><span>${data.courts.filter(item => item.status === 'active').length} sân hoạt động · Đặt trực tuyến dễ dàng</span></div></div></div></div></section><section class="benefit-strip"><div class="container benefit-inner">${[['court', 'Sân chơi chất lượng', 'Thảm êm, ánh sáng chuẩn'], ['clock', 'Linh hoạt khung giờ', `${data.settings.open} – ${data.settings.close} mỗi ngày`], ['shield', 'Đặt sân thuận tiện', 'Chọn giờ, xác nhận, ra sân'], ['users', 'Kết nối đam mê', 'Chơi cùng bạn bè, đồng đội']].map(([symbol, title, text]) => `<div class="benefit-item">${icon(symbol)}<div><strong>${esc(title)}</strong><span>${esc(text)}</span></div></div>`).join('')}</div></section><section class="site-section"><div class="container"><div class="section-heading"><div><span class="eyebrow">CHỌN KHÔNG GIAN CỦA BẠN</span><h2>Sân tốt cho từng trận hay.</h2><p>Thoải mái di chuyển, tự tin trong mỗi pha cầu.</p></div><a href="${link('frontend/customer/courts.html')}">Khám phá tất cả sân</a></div><div class="court-grid">${data.courts.filter(item => item.status === 'active').slice(0, 3).map(courtCard).join('')}</div></div></section><section class="site-section soft-section" id="bang-gia"><div class="container price-layout"><div class="price-intro"><span class="eyebrow">GIÁ RÕ RÀNG, CHƠI THOẢI MÁI</span><h2>Khung giờ phù hợp.<br>Trải nghiệm xứng đáng.</h2><p>Chọn giờ chơi theo nhịp sống của bạn. Giá thuê được tính tự động theo từng giờ, cùng dịch vụ bạn lựa chọn.</p><a class="button secondary" href="${link('frontend/customer/booking.html')}">Chọn khung giờ của bạn</a></div><div class="price-table">${data.timeSlots.filter(item => item.status === 'active' && item.courtId === 'all').map(item => `<div class="price-row"><div><strong>${item.dayType === 'weekday' ? 'Ngày thường' : item.dayType === 'weekend' ? 'Thứ 7 & Chủ nhật' : 'Mỗi ngày'}</strong><small>${item.start} – ${item.end}</small></div><div><span class="price">${money(item.price)}</span><small>/ giờ, sân tiêu chuẩn</small></div></div>`).join('') || '<div class="price-row"><strong>Giá cơ bản</strong><strong>Từ ' + money(Math.min(...data.courts.map(item => item.price))) + '/giờ</strong></div>'}</div></div></section><section class="site-section"><div class="container facility-section"><img src="${asset('images/court-2.svg')}" alt="Minh họa cơ sở sân cầu lông trong nhà" loading="lazy"><div><span class="eyebrow">CHĂM CHÚT TỪNG TRẢI NGHIỆM</span><h2>Bạn tập trung chơi.<br>Chúng tôi lo phần còn lại.</h2><p>Sân trong nhà thoáng mát, mặt thảm êm chân, ánh sáng chống chói. Khu nghỉ ngơi và những dịch vụ thiết yếu luôn sẵn sàng để mỗi buổi chơi thêm trọn vẹn.</p><div class="facility-tags"><span>Thảm thi đấu PVC</span><span>Đèn LED chống chói</span><span>Khu nghỉ ngơi</span><span>Chỗ gửi xe</span></div></div></div></section><section class="site-section soft-section"><div class="container"><div class="section-heading"><div><span class="eyebrow">ĐỦ ĐẦY CHO MỘT BUỔI CHƠI</span><h2>Dịch vụ đi cùng đam mê.</h2><p>Không cần chuẩn bị nhiều, chỉ cần mang theo tinh thần thể thao.</p></div><a href="${link('frontend/customer/services.html')}">Xem các dịch vụ</a></div><div class="service-grid">${serviceCards(data)}</div></div></section><section class="site-section"><div class="container"><div class="section-heading"><div><span class="eyebrow">VÀO SÂN THẬT DỄ</span><h2>Vài thao tác, một buổi chơi.</h2></div></div><div class="how-grid">${[['court', 'Tìm sân yêu thích', 'Khám phá sân tiêu chuẩn hoặc cao cấp phù hợp với nhóm của bạn.'], ['calendar', 'Chọn ngày & khung giờ', 'Xem thời gian còn trống, thêm dịch vụ và kiểm tra chi phí.'], ['check', 'Xác nhận & ra sân', 'Hoàn tất đặt sân, chờ xác nhận và sẵn sàng cho trận đấu.']].map(([symbol, title, text]) => `<article class="how-step">${icon(symbol)}<h3>${title}</h3><p>${text}</p></article>`).join('')}</div></div></section><div class="container"><section class="cta-banner"><div><h2>Hẹn nhau một trận cầu?</h2><p>Đồng đội đang đợi. Khung giờ yêu thích cũng vậy.</p></div><a class="button" href="${link('frontend/customer/booking.html')}">Tìm sân ngay hôm nay</a></section></div>`;
+async function renderHome(data, view) {
+  const courts = await request('public.courts');
+  if (view !== courtReadGeneration) return;
+  bindHome({ ...data, courts: courts.map(publicCourtRecord) });
 }
-function renderCourts(data) {
-  $('#page-content').innerHTML = `<div class="container customer-page">${heading('Tìm sân cho trận đấu của bạn.', 'Khám phá không gian, chọn khung giờ và cùng bạn bè ra sân.')}<div class="public-filter"><div class="search-input">${icon('search')}<input type="search" id="court-search" placeholder="Tìm tên sân hoặc tiện ích..." aria-label="Tìm sân"></div><select id="court-type" aria-label="Loại sân">${options(['Tiêu chuẩn', 'Cao cấp'], '', 'Tất cả loại sân')}</select><select id="court-status" aria-label="Trạng thái sân">${options([{ value: 'active', label: 'Đang hoạt động' }, { value: 'maintenance', label: 'Đang bảo trì' }, { value: 'inactive', label: 'Ngừng hoạt động' }], '', 'Tất cả trạng thái')}</select><select id="court-sort" aria-label="Sắp xếp sân">${options([{ value: 'name', label: 'Tên sân A–Z' }, { value: 'low', label: 'Giá thấp đến cao' }, { value: 'high', label: 'Giá cao đến thấp' }], 'name')}</select></div><div id="court-results" class="court-grid"></div></div>`;
+async function renderCourts(data, view) {
+  const rows = await request('public.courts');
+  if (view !== courtReadGeneration) return;
+  data = { ...data, courts: rows.map(publicCourtRecord) };
+
   function draw() {
     const search = $('#court-search').value.trim().toLocaleLowerCase('vi');
     let courts = data.courts.filter(item => (!search || `${item.name} ${item.description}`.toLocaleLowerCase('vi').includes(search)) && (!$('#court-type').value || item.type === $('#court-type').value) && (!$('#court-status').value || item.status === $('#court-status').value));
     courts.sort((a, b) => $('#court-sort').value === 'low' ? a.price - b.price : $('#court-sort').value === 'high' ? b.price - a.price : a.name.localeCompare(b.name, 'vi'));
-    $('#court-results').innerHTML = courts.length ? courts.map(courtCard).join('') : `<div class="span-2">${empty('Hãy thử tên sân hoặc loại sân khác.')}</div>`;
+    $('#court-results').innerHTML = courts.length ? courts.map(courtCard).join('') : `<div class="span-2">${empty(data.courts.length ? 'Hãy thử tên sân hoặc loại sân khác.' : 'Chưa có sân nào trong hệ thống.')}</div>`;
   }
   $('#court-search').oninput = draw; $$('.public-filter select').forEach(input => input.onchange = draw); draw();
 }
-function renderCourtDetail(data) {
-  const court = data.courts.find(item => item.id === new URLSearchParams(location.search).get('id')) || (!new URLSearchParams(location.search).has('id') ? data.courts[0] : null);
-  if (!court) { $('#page-content').innerHTML = `<div class="container customer-page">${empty('Sân này không còn tồn tại.', `<a class="button" href="${link('frontend/customer/courts.html')}">Về danh sách sân</a>`)}</div>`; return; }
-  $('#page-content').innerHTML = `<div class="container customer-page"><a class="text-button" href="${link('frontend/customer/courts.html')}">Tất cả sân cầu lông</a><div class="page-heading section-gap"><div><h1>${esc(court.name)} · ${esc(court.type)}</h1><p>${icon('pin')} ${esc(data.settings.address)}</p></div>${badge(court.status)}</div><div class="detail-hero"><img src="${imageSource(court.image)}" alt="${esc(court.name)}"><div><img src="${asset('images/court-2.svg')}" alt="Minh họa ánh sáng và lưới sân"><img src="${asset('images/court-3.svg')}" alt="Minh họa góc nhìn mặt sân"></div></div><div class="court-detail-layout"><div class="court-description"><section><h2>Không gian cho những pha cầu đẹp</h2><p>${esc(court.description)} Sân trong nhà phù hợp để luyện tập, giao lưu và thi đấu cùng đồng đội. Hình ảnh sử dụng minh họa SVG.</p></section><section><h2>Tiện ích tại sân</h2><div class="amenities">${[['court', 'Thảm PVC tiêu chuẩn'], ['shield', 'Ánh sáng chống chói'], ['users', 'Khu nghỉ ngơi'], ['bag', 'Cho thuê dụng cụ'], ['wallet', 'Chỗ gửi xe'], ['leaf', 'Không gian thông thoáng']].map(([symbol, text]) => `<span>${icon(symbol)}${text}</span>`).join('')}</div></section><section><h2>Khung giờ còn trống</h2><label class="hint">Chọn ngày sử dụng<input type="date" id="availability-date" min="${localDate()}" value="${localDate()}" style="max-width:230px;margin-top:10px"></label><div class="availability" id="availability"></div><p class="hint section-gap">Ô xanh là giờ bắt đầu còn trống. Đơn đặt sân được kiểm tra lại khi xác nhận.</p></section><section><h2>Nội quy & chính sách</h2><p>Vui lòng sử dụng giày thể thao phù hợp, giữ gìn mặt thảm và vệ sinh chung. ${esc(data.settings.bookingPolicy)}</p><p class="section-gap">${esc(data.settings.cancellationPolicy)}</p></section></div><aside class="panel booking-aside"><span class="eyebrow">CHƠI THEO CÁCH CỦA BẠN</span><h3>${esc(court.name)}</h3><div class="large-price">${money(court.price)}<small> / giờ, từ</small></div><p>Giá thay đổi theo khung giờ và ngày sử dụng. Xem tổng chi phí trong phần đặt sân.</p>${court.status === 'active' ? `<a class="button full" href="${link(`frontend/customer/booking.html?court=${court.id}`)}">Chọn lịch & đặt sân</a>` : '<div class="notice warning">Sân hiện không khả dụng.</div>'}<p class="hint section-gap">${esc(data.settings.open)} – ${esc(data.settings.close)} · Mở cửa mỗi ngày</p></aside></div></div>`;
-  function draw() {
-    const date = $('#availability-date').value;
-    $('#availability').innerHTML = Array.from({ length: 17 }, (_, index) => {
-      const start = `${String(index + 6).padStart(2, '0')}:00`; const end = `${String(index + 7).padStart(2, '0')}:00`;
-      const occupied = court.status !== 'active' || start < data.settings.open || end > data.settings.close || data.bookings.some(item => item.courtId === court.id && item.date === date && item.status !== 'cancelled' && start < item.end && end > item.start);
-      return occupied ? `<span title="Không khả dụng">${start}</span>` : `<a href="${link(`frontend/customer/booking.html?court=${court.id}&date=${date}&start=${start}`)}" aria-label="Đặt sân lúc ${start}">${start}</a>`;
-    }).join('');
+async function renderCourtDetail(data, view) {
+  const rows = await request('public.courts');
+  if (view !== courtReadGeneration) return;
+  data = { ...data, courts: rows.map(publicCourtRecord) };
+  const params = new URLSearchParams(location.search);
+  const court = params.has('id') ? data.courts.find(item => item.id === params.get('id')) : data.courts[0];
+  if (!court) { showCustomerEmpty('Sân này không còn tồn tại.'); return; }
+  bindCourtDetail(data, court);
+  let generation = 0;
+  async function draw() {
+    const current = ++generation, date = $('#availability-date').value;
+    $('#availability').innerHTML = ''; $('#availability').setAttribute('aria-busy', 'true');
+    $('#availability-message').textContent = 'Đang tải khung giờ sân...'; $('#retry-availability').hidden = true;
+    try {
+      const result = await request('public.courtAvailability', { id: Number(court.id), date });
+      if (view !== courtReadGeneration || current !== generation) return;
+      court.status = result.court_status;
+      $('[data-court-detail=status]').outerHTML = badge(court.status).replace('class="badge', 'data-court-detail="status" class="badge');
+      $('[data-court-book]').hidden = court.status !== 'active'; $('[data-court-unavailable]').hidden = court.status === 'active';
+      $('#availability-date').min = result.rules.today;
+      $('[data-court-hours]').textContent = `${result.rules.open} – ${result.rules.close} · Mở cửa mỗi ngày`;
+      $('#availability').innerHTML = Array.from({ length: 17 }, (_, index) => {
+        const start = `${String(index + 6).padStart(2, '0')}:00`, end = `${String(index + 7).padStart(2, '0')}:00`;
+        const occupied = court.status !== 'active' || (result.rules.now && Date.parse(`${date}T${start}:00+07:00`) <= Date.parse(result.rules.now)) || start < result.rules.open || end > result.rules.close || result.busy.some(item => start + ':00' < item.end_time && end + ':00' > item.start_time);
+        return occupied ? `<span title="Không khả dụng">${start}</span>` : `<a href="${link(`frontend/customer/booking.html?court=${encodeURIComponent(court.id)}&date=${encodeURIComponent(date)}&start=${start}`)}" aria-label="Đặt sân lúc ${start}">${start}</a>`;
+      }).join('');
+      $('#availability-message').textContent = court.status === 'active' ? 'Ô xanh là giờ bắt đầu còn trống theo lịch đã lưu.' : 'Sân hiện không khả dụng.';
+    } catch (error) {
+      if (view !== courtReadGeneration || current !== generation) return;
+      $('#availability').innerHTML = ''; $('#availability-message').textContent = error.message; $('#retry-availability').hidden = false;
+    } finally { if (view === courtReadGeneration && current === generation) $('#availability').setAttribute('aria-busy', 'false'); }
   }
-  $('#availability-date').onchange = draw; draw();
+  $('#availability-date').onchange = draw; $('#retry-availability').onclick = draw; await draw();
 }
 function renderServices(data) {
-  $('#page-content').innerHTML = `<div class="container customer-page">${heading('Mang tinh thần. Để chúng tôi lo dụng cụ.', 'Thêm dịch vụ ngay khi đặt sân hoặc liên hệ nhân viên tại quầy.')}<div class="service-grid">${serviceCards(data) || empty('Chưa có dịch vụ đang hoạt động.')}</div><div class="notice section-gap">${icon('bag')} Giá và số lượng được cập nhật từ dữ liệu mẫu. Chọn dịch vụ trong bước đặt sân để xem tổng chi phí.</div><div class="section-gap"><a class="button" href="${link('frontend/customer/booking.html')}">Đặt sân & chọn dịch vụ</a></div></div>`;
+  $('#public-services').innerHTML=serviceCards(data)||empty('Chưa có dịch vụ đang hoạt động.');
 }
 function renderContact(data) {
-  $('#page-content').innerHTML = `<div class="container customer-page">${heading('Hẹn gặp bạn trên sân.', 'Chúng tôi luôn sẵn sàng cho những câu hỏi và buổi chơi sắp tới.')}<div class="contact-grid"><section class="contact-info"><span class="eyebrow">KẾT NỐI VỚI SMASH CLUB</span><h2>Cùng bắt đầu<br>một trận cầu hay.</h2><p>Tìm hiểu về sân, dịch vụ hoặc lịch chơi. Gửi lời nhắn để trải nghiệm giao diện liên hệ.</p>${[['pin', 'Địa chỉ', data.settings.address], ['phone', 'Số điện thoại', data.settings.phone], ['mail', 'Email', data.settings.email], ['clock', 'Giờ hoạt động', `${data.settings.open} – ${data.settings.close}, mỗi ngày`]].map(([symbol, label, text]) => `<div class="contact-detail">${icon(symbol)}<div><strong>${label}</strong><span>${esc(text)}</span></div></div>`).join('')}</section><section class="panel"><div class="panel-heading"><h2>Gửi lời nhắn</h2></div><form id="contact-form" class="form-grid"><label>Họ và tên<input name="name" required maxlength="80" placeholder="Tên của bạn"></label><label>Số điện thoại<input name="phone" required pattern="0[0-9]{9}" title="10 chữ số, bắt đầu bằng 0" placeholder="0900000001"></label><label class="span-2">Email<input name="email" type="email" required placeholder="ban@example.com"></label><label class="span-2">Nội dung<textarea name="message" required minlength="10" maxlength="1000" rows="5" placeholder="Bạn cần chúng tôi hỗ trợ điều gì?"></textarea></label><p class="hint span-2">Biểu mẫu thử nghiệm; không gửi nội dung hoặc email thật.</p><div class="span-2"><button class="button">Gửi lời nhắn mô phỏng</button></div></form></section></div><div class="map-illustration" role="img" aria-label="Minh họa vị trí cơ sở, không phải bản đồ chỉ đường"><div class="map-marker">${icon('pin')}<strong>${esc(data.settings.name)}</strong><span>Minh họa vị trí · ${esc(data.settings.address)}</span></div></div></div>`;
+  $$('[data-contact-setting]').forEach(node=>node.textContent=node.dataset.contactSetting==='hours'?`${data.settings.open} – ${data.settings.close}, mỗi ngày`:data.settings[node.dataset.contactSetting]);
   $('#contact-form').onsubmit = event => { event.preventDefault(); event.currentTarget.reset(); toast('Đã hoàn tất mô phỏng gửi lời nhắn. Không có nội dung được gửi ra ngoài.'); };
 }
 function renderHistory(data) {
-  $('#page-content').innerHTML = `<div class="container customer-page">${heading('Những cuộc hẹn trên sân.', 'Theo dõi lịch chơi sắp tới và nhìn lại các buổi chơi đã qua.', `<a class="button" href="${link('frontend/customer/booking.html')}">${icon('plus')} Đặt sân mới</a>`)}<div class="public-filter"><div class="search-input">${icon('search')}<input type="search" id="history-search" placeholder="Tìm mã đặt sân..." aria-label="Tìm mã đặt sân"></div><select id="history-status" aria-label="Trạng thái đặt sân">${options(Object.entries(BOOKING_STATUS).map(([value, label]) => ({ value, label })), '', 'Tất cả trạng thái')}</select></div><div class="booking-history" id="booking-history"></div></div>`;
+
   function draw() {
     const items = data.bookings.filter(item => item.customerId === data.user.personId && (!$('#history-status').value || item.status === $('#history-status').value) && (!$('#history-search').value || item.id.toLowerCase().includes($('#history-search').value.trim().toLowerCase()))).sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
     $('#booking-history').innerHTML = items.length ? items.map(item => {
       const court = data.courts.find(value => value.id === item.courtId);
       return `<article class="panel history-card"><img src="${imageSource(court?.image)}" alt="${esc(court?.name)}"><div class="history-info">${badge(item.status)}<h3>${esc(court?.name)} · ${esc(court?.type)}</h3><p>${formatDate(item.date)} · ${item.start} – ${item.end}</p><p>#${item.id} · ${item.paymentStatus === 'paid' ? 'Đã thanh toán' : 'Chưa thanh toán'}</p></div><div class="history-actions"><strong>${money(item.total)}</strong><a class="button secondary" href="${link(`frontend/customer/booking-detail.html?id=${item.id}`)}">Xem chi tiết</a></div></article>`;
-    }).join('') : empty('Chưa có lịch đặt sân phù hợp.', `<a class="button" href="${link('frontend/customer/booking.html')}">Đặt buổi chơi đầu tiên</a>`);
+    }).join('') : empty('Chưa có lịch đặt sân phù hợp.', {href:link('frontend/customer/booking.html'),label:'Đặt buổi chơi đầu tiên'});
   }
   $('#history-search').oninput = draw; $('#history-status').onchange = draw; draw();
 }
 function ownBooking(data) { return data.bookings.find(item => item.id === new URLSearchParams(location.search).get('id') && item.customerId === data.user.personId); }
 function renderBookingDetail(data) {
   const booking = ownBooking(data);
-  $('#page-content').innerHTML = `<div class="container customer-page">${heading('Chi tiết đặt sân', 'Thông tin về buổi chơi và dịch vụ của bạn.')}<div class="panel" style="max-width:800px;margin:auto">${booking ? `${bookingDetails(data, booking)}<div class="modal-actions"><a class="button secondary" href="${link('frontend/customer/my-bookings.html')}">Về lịch đặt sân</a>${['pending', 'confirmed'].includes(booking.status) ? '<button class="button" id="manage-booking">Quản lý / hủy đặt sân</button>' : ''}</div>` : empty('Không tìm thấy đơn đặt sân của bạn.')}</div></div>`;
+  bindBookingDetail(data,booking);
   if ($('#manage-booking')) $('#manage-booking').onclick = () => openBookingDetails(data, booking, async () => renderBookingDetail(await request('read')));
 }
 function renderConfirmation(data) {
   const booking = ownBooking(data);
-  if (!booking) { $('#page-content').innerHTML = `<div class="container customer-page">${empty('Không tìm thấy xác nhận đặt sân.', `<a class="button" href="${link('frontend/customer/my-bookings.html')}">Xem lịch đặt sân</a>`)}</div>`; return; }
+  if (!booking) { showCustomerEmpty('Không tìm thấy xác nhận đặt sân.'); return; }
   const court = data.courts.find(item => item.id === booking.courtId);
-  $('#page-content').innerHTML = `<div class="container customer-page"><div class="confirmation-wrap"><div class="confirmation-icon">${icon('check')}</div><span class="eyebrow">HẸN GẶP BẠN TRÊN SÂN</span><h1>Đã gửi yêu cầu đặt sân!</h1><p>Mã đặt sân <strong>#${booking.id}</strong>. ${booking.status === 'pending' ? 'Yêu cầu đang chờ nhân viên xác nhận.' : 'Theo dõi trạng thái trong lịch đặt sân của bạn.'}</p><section class="panel"><div class="panel-heading"><h2>Buổi chơi của bạn</h2>${badge(booking.status)}</div><div class="detail-grid"><div><span>Khách hàng</span><strong>${esc(data.user.name)}</strong></div><div><span>Số điện thoại</span><strong>${esc(data.user.phone)}</strong></div><div><span>Sân cầu lông</span><strong>${esc(court?.name)}</strong></div><div><span>Ngày chơi</span><strong>${formatDate(booking.date)}</strong></div><div><span>Khung giờ</span><strong>${booking.start} – ${booking.end}</strong></div><div><span>Phương thức thanh toán</span><strong>${booking.method === 'cash' ? 'Tiền mặt tại quầy' : 'Chuyển khoản mô phỏng'}</strong></div></div><div class="summary-line total"><span>Tổng thanh toán</span><strong>${money(booking.total)}</strong></div><p class="hint">Thanh toán chưa được thực hiện. Đây là xác nhận đặt sân mô phỏng.</p></section><div class="modal-actions"><a class="button secondary" href="${link('index.html')}">Về trang chủ</a><a class="button" href="${link('frontend/customer/my-bookings.html')}">Xem lịch đặt sân</a></div></div></div>`;
+  bindConfirmation(data,booking,court);
+}
+
+function showCustomerEmpty(message) {
+  $$('#page-content>:not(#customer-empty)').forEach(node=>node.hidden=true);
+  $('#customer-empty').hidden=false;$('[data-customer-empty-message]').textContent=message;
+}
+function bindHome(data) {
+  $('#home-courts').innerHTML=data.courts.filter(item=>item.status==='active').slice(0,3).map(courtCard).join('')||empty('Hiện chưa có sân đang hoạt động.');
+  $('#home-services').innerHTML=serviceCards(data);
+  $('[data-home-courts]').textContent=`${data.courts.filter(item=>item.status==='active').length} sân hoạt động · Đặt trực tuyến dễ dàng`;
+  $('.hero-art-badge').textContent=`MỖI NGÀY · ${data.settings.open}–${data.settings.close}`;
+  const clock=$$('.benefit-item')[1];$('span',clock).textContent=`${data.settings.open} – ${data.settings.close} mỗi ngày`;
+  $('#home-prices').innerHTML=data.courts.filter(court=>court.status==='active').slice(0,3).map(court=>`<div class="price-row"><div><strong>${esc(court.name)}</strong><small>${esc(court.type)}</small></div><div><span class="price">${courtPrice(court)}</span><small>/ giờ</small></div></div>`).join('')||empty('Hiện chưa có sân đang hoạt động.');
+}
+function bindCourtDetail(data,court){
+  $('[data-court-detail=title]').textContent=`${court.name} · ${court.type}`;
+  $('[data-court-detail=name]').textContent=court.name;
+  $('[data-court-detail=status]').outerHTML=badge(court.status).replace('class="badge','data-court-detail="status" class="badge');
+  $('[data-court-description]').textContent=court.description;
+  $('[data-court-price]').textContent=courtPrice(court);
+  $('[data-court-image]').src=court._databaseCourt?court.imageUrl:imageSource(court.image);$('[data-court-image]').alt=court.name;
+  $('[data-court-book]').href=link(`frontend/customer/booking.html?court=${encodeURIComponent(court.id)}`);$('[data-court-book]').hidden=court.status!=='active';
+  $('[data-court-unavailable]').hidden=court.status==='active';
+  $('#availability-date').min=localDate();$('#availability-date').value=localDate();
+  $('[data-court-address]').textContent=data.settings.address;
+  $('[data-court-policy]').textContent=data.settings.bookingPolicy;
+  $('[data-court-cancellation]').textContent=data.settings.cancellationPolicy;
+  $('[data-court-hours]').textContent=`${data.settings.open} – ${data.settings.close} · Mở cửa mỗi ngày`;
+}
+function bindBookingDetail(data,booking){
+  $('#booking-detail-actions').hidden=!booking;
+  if(!booking){$('#booking-detail-content').innerHTML=empty('Không tìm thấy đơn đặt sân của bạn.');return;}
+  $('#booking-detail-content').replaceChildren(bookingDetails(data,booking));
+  $('#manage-booking').hidden=!['pending','confirmed'].includes(booking.status);
+}
+function bindConfirmation(data,booking,court){
+  $('[data-confirm-id]').textContent='#'+booking.id;
+  $('[data-confirm-note]').textContent=booking.status==='pending'?'Yêu cầu đang chờ nhân viên xác nhận.':'Theo dõi trạng thái trong lịch đặt sân của bạn.';
+  const values={customer:data.user.name,phone:data.user.phone,court:court?.name,date:formatDate(booking.date),time:`${booking.start} – ${booking.end}`,method:booking.method==='cash'?'Tiền mặt tại quầy':'Chuyển khoản mô phỏng'};
+  $$('[data-confirm-field]').forEach(node=>node.textContent=values[node.dataset.confirmField]);
+  $('[data-confirm-status]').className='';$('[data-confirm-status]').innerHTML=badge(booking.status);$('[data-confirm-total]').textContent=money(booking.total);
 }

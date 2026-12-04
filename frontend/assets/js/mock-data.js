@@ -9,13 +9,8 @@ export function shiftDate(value, amount) {
 
 export function createMockData() {
   const today = localDate();
-  const names = ['Nguyễn Minh Anh', 'Trần Hoàng Nam', 'Lê Thảo Nhi', 'Phạm Đức Huy', 'Vũ Ngọc Hà', 'Đặng Quốc Bảo', 'Bùi Khánh Linh', 'Đỗ Tuấn Kiệt', 'Hồ Phương Vy', 'Ngô Gia Hân', 'Dương Nhật Minh', 'Lý Thanh Tâm'];
-  const customers = names.map((name, index) => ({
-    id: `KH${String(index + 1).padStart(3, '0')}`, name,
-    phone: `09000000${String(index + 1).padStart(2, '0')}`,
-    email: index === 0 ? 'customer@example.com' : `khach${index + 1}@example.com`,
-    joined: shiftDate(today, -90 + index * 3), status: 'active', avatar: '',
-  }));
+  // Không tự tạo hồ sơ khách hàng; tài khoản đăng ký thật nằm trong MySQL.
+  const customers = [];
   const courts = Array.from({ length: 8 }, (_, index) => ({
     id: `SAN${String(index + 1).padStart(2, '0')}`, name: `Sân ${String(index + 1).padStart(2, '0')}`,
     type: index < 5 ? 'Tiêu chuẩn' : 'Cao cấp', price: index < 5 ? 80000 : 120000,
@@ -27,10 +22,8 @@ export function createMockData() {
     ['Nước suối', 'Đồ uống', 10000, 180, 'water'], ['Nước thể thao', 'Đồ uống', 20000, 90, 'drink'],
     ['Cho thuê giày', 'Cho thuê', 40000, 20, 'shoe'], ['Khăn lạnh', 'Tiện ích', 5000, 200, 'towel'],
   ].map(([name, type, price, stock, image], index) => ({ id: `DV${String(index + 1).padStart(2, '0')}`, name, type, price, stock, image: `${image}.svg`, status: 'active' }));
-  const employees = [
-    { id: 'NV001', name: 'Trần Minh Khang', phone: '0900000091', email: 'staff@example.com', position: 'Lễ tân', joined: shiftDate(today, -180), status: 'active', avatar: '' },
-    { id: 'NV002', name: 'Lê Ngọc Mai', phone: '0900000092', email: 'nhanvien2@example.com', position: 'Vận hành sân', joined: shiftDate(today, -100), status: 'active', avatar: '' },
-  ];
+  // Nhân viên được quản lý bằng users.role=staff, không tự sinh hồ sơ mẫu.
+  const employees = [];
   // Tài khoản thật được xác thực ở MySQL, không tạo tài khoản/mật khẩu mẫu.
   const accounts = [];
   const timeSlots = [
@@ -55,7 +48,7 @@ export function createMockData() {
       const serviceItems = j % 3 === 0 && status !== 'cancelled' ? [{ serviceId: 'DV03', quantity: 2, unitPrice: 10000 }] : [];
       const serviceFee = serviceItems.length ? 20000 : 0;
       const id = `DS${String(bookings.length + 1).padStart(4, '0')}`;
-      const booking = { id, customerId: customers[j % customers.length].id, courtId: court.id, date, createdAt: `${shiftDate(date, -1)}T09:00:00`, start: `${String(start).padStart(2, '0')}:00`, end: `${String(end).padStart(2, '0')}:00`, status, services: serviceItems, courtFee, serviceFee, discount: 0, total: courtFee + serviceFee, paymentStatus: 'unpaid', method: j % 2 ? 'bank' : 'cash', note: '' };
+      const booking = { id, isSample: true, customerId: `KH${String(j % 12 + 1).padStart(3, '0')}`, courtId: court.id, date, createdAt: `${shiftDate(date, -1)}T09:00:00`, start: `${String(start).padStart(2, '0')}:00`, end: `${String(end).padStart(2, '0')}:00`, status, services: serviceItems, courtFee, serviceFee, discount: 0, total: courtFee + serviceFee, paymentStatus: 'unpaid', method: j % 2 ? 'bank' : 'cash', note: '' };
       bookings.push(booking);
       if (status === 'completed') {
         const invoice = { id: `HD${String(invoices.length + 1).padStart(4, '0')}`, bookingId: id, customerId: booking.customerId, courtFee, serviceFee, discount: 0, total: booking.total, date, employee: 'Trần Minh Khang', status: j === 0 && day === -1 ? 'issued' : 'paid', services: serviceItems };

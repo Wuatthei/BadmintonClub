@@ -1,11 +1,11 @@
-import { request } from '../api.js?v=staff-20261201';
-import { $, $$, esc, heading, icon, localDate, shiftDate, money, formatDate, options, personName, downloadCSV, toast, empty } from '../common.js?v=staff-20261201';
-import { statCard, lineChart } from './dashboard.js';
+
+import { $, $$, esc, localDate, shiftDate, money, formatDate, downloadCSV, toast, empty } from '../common.js?v=html-20261202';
+import { lineChart } from './dashboard.js?v=html-20261202';
 
 export function renderReports(data) {
   const today = localDate(); let from = shiftDate(today, -29), to = today, group = 'day';
   let exportRows = [];
-  $('#page-content').innerHTML = `${heading('Báo cáo & thống kê', 'Hiểu rõ hoạt động sân để đưa ra những quyết định tốt hơn.', `<button class="button" id="export-report">${icon('download')} Xuất báo cáo CSV</button>`)}<form id="report-filter" class="panel report-toolbar"><label>Từ ngày<input type="date" name="from" value="${from}" required></label><label>Đến ngày<input type="date" name="to" value="${to}" required></label><label>Thống kê theo<select name="group">${options([{ value: 'day', label: 'Ngày' }, { value: 'month', label: 'Tháng' }, { value: 'year', label: 'Năm' }], group)}</select></label><button class="button secondary">Áp dụng</button><p class="form-error" role="alert"></p></form><div id="report-content" class="section-gap"></div>`;
+  $('#report-filter').elements.from.value=from; $('#report-filter').elements.to.value=to;
   function draw() {
     const within = date => date >= from && date <= to;
     const bookings = data.bookings.filter(item => within(item.date));
@@ -30,7 +30,7 @@ export function renderReports(data) {
     const topCustomers = data.customers.map(customer => ({ name: customer.name, count: bookings.filter(item => item.customerId === customer.id).length, amount: invoices.filter(item => item.customerId === customer.id).reduce((sum, item) => sum + item.total, 0) })).filter(item => item.count).sort((a, b) => b.amount - a.amount).slice(0, 5);
     const topServices = data.services.map(service => ({ name: service.name, quantity: bookings.filter(item => item.status !== 'cancelled').flatMap(item => item.services).filter(item => item.serviceId === service.id).reduce((sum, item) => sum + item.quantity, 0) })).filter(item => item.quantity).sort((a, b) => b.quantity - a.quantity);
     const popularHours = Array.from({ length: 17 }, (_, index) => ({ name: `${String(index + 6).padStart(2, '0')}:00`, count: bookings.filter(item => item.status !== 'cancelled' && Number(item.start.slice(0, 2)) <= index + 6 && Number(item.end.slice(0, 2)) > index + 6).length })).filter(item => item.count).sort((a, b) => b.count - a.count).slice(0, 5);
-    $('#report-content').innerHTML = `<div class="stat-grid">${statCard('Doanh thu đã thu', money(total), 'wallet', `${formatDate(from)} – ${formatDate(to)}`)}${statCard('Tổng lượt đặt sân', bookings.length, 'calendar', `${bookings.filter(item => item.status === 'cancelled').length} lượt đã hủy`)}${statCard('Tỷ lệ sử dụng sân', `${utilization}%`, 'court', `${usedHours} giờ đặt / ${capacity} giờ khả dụng`)}${statCard('Tỷ lệ hủy', `${cancellations}%`, 'chart', 'Trên tổng số đơn trong kỳ')}</div><div class="chart-grid"><section class="panel"><div class="panel-heading"><h2>Doanh thu theo ${group === 'day' ? 'ngày' : group === 'month' ? 'tháng' : 'năm'}</h2><span>Đơn vị: VNĐ</span></div>${lineChart(points)}</section><section class="panel"><div class="panel-heading"><h2>Cơ cấu doanh thu</h2></div><div class="summary-line"><span>Tiền sân sau giảm giá</span><strong>${money(total - serviceRevenue)}</strong></div><div class="summary-line"><span>Dịch vụ</span><strong>${money(serviceRevenue)}</strong></div><div class="summary-line total"><span>Tổng đã thu</span><strong>${money(total)}</strong></div><p class="hint section-gap">Doanh thu được tính theo ngày thanh toán. Lượt đặt và tỷ lệ sử dụng được tính theo ngày chơi; công suất dựa trên số sân và giờ mở cửa hiện tại.</p></section></div><div class="two-col section-gap"><section class="panel"><div class="panel-heading"><h2>Doanh thu theo sân</h2></div><div class="horizontal-bars">${byCourt.map(item => `<div class="bar-row"><strong>${esc(item.name)}</strong><div class="bar-track"><div class="bar-fill" style="width:${total ? item.amount / total * 100 : 0}%"></div></div><span>${money(item.amount)}</span></div>`).join('')}</div></section><section class="panel"><div class="panel-heading"><h2>Khách hàng nổi bật</h2></div><div class="rank-list">${topCustomers.length ? topCustomers.map(item => `<div class="rank-item"><div><strong>${esc(item.name)}</strong><small>${item.count} lượt đặt trong kỳ</small></div><strong>${money(item.amount)}</strong></div>`).join('') : empty('Chưa có khách hàng trong kỳ.')}</div></section><section class="panel"><div class="panel-heading"><h2>Dịch vụ được chọn nhiều nhất</h2></div><div class="rank-list">${topServices.length ? topServices.map(item => `<div class="rank-item"><strong>${esc(item.name)}</strong><span>${item.quantity} sản phẩm</span></div>`).join('') : empty('Chưa có dịch vụ trong kỳ.')}</div></section><section class="panel"><div class="panel-heading"><h2>Khung giờ được yêu thích</h2></div><div class="rank-list">${popularHours.length ? popularHours.map(item => `<div class="rank-item"><strong>${item.name}</strong><span>${item.count} lượt</span></div>`).join('') : empty('Chưa có lượt đặt trong kỳ.')}</div></section></div>`;
+    bindReport(data, {total,bookings,utilization,usedHours,capacity,cancellations,serviceRevenue,group,points,byCourt,topCustomers,topServices,popularHours,from,to});
     exportRows = [['Khoảng thời gian', `${formatDate(from)} - ${formatDate(to)}`, ''], ['Doanh thu đã thu', total, 'VNĐ'], ['Doanh thu dịch vụ', serviceRevenue, 'VNĐ'], ['Lượt đặt sân', bookings.length, 'lượt'], ['Tỷ lệ sử dụng', utilization, '%'], ['Tỷ lệ hủy', cancellations, '%'], ...byCourt.map(item => [`Doanh thu ${item.name}`, item.amount, 'VNĐ']), ...points.map(item => [`Doanh thu ${item.label}`, item.value, 'VNĐ']), ...topCustomers.map(item => [`Khách hàng ${item.name}`, item.amount, 'VNĐ']), ...topServices.map(item => [`Dịch vụ ${item.name}`, item.quantity, 'sản phẩm']), ...popularHours.map(item => [`Khung giờ ${item.name}`, item.count, 'lượt'])];
   }
   $('#report-filter').onsubmit = event => {
@@ -41,4 +41,20 @@ export function renderReports(data) {
   };
   $('#export-report').onclick = () => { downloadCSV(`smash-bao-cao-${from}-${to}.csv`, ['Chỉ tiêu', 'Giá trị', 'Đơn vị'], exportRows); toast('Đã xuất báo cáo CSV.'); };
   draw();
+}
+
+function bindReport(data, values) {
+  const {total,bookings,utilization,usedHours,capacity,cancellations,serviceRevenue,group,points,byCourt,topCustomers,topServices,popularHours,from,to}=values;
+  const stats=[money(total),bookings.length,utilization+'%',cancellations+'%'];
+  $$('.stat-value').forEach((node,index)=>node.textContent=stats[index]);
+  const notes=[`${formatDate(from)} – ${formatDate(to)}`,`${bookings.filter(x=>x.status==='cancelled').length} lượt đã hủy`,`${usedHours} giờ đặt / ${capacity} giờ khả dụng`,'Trên tổng số đơn trong kỳ'];
+  $$('.stat-bottom>span:last-child').forEach((node,index)=>node.textContent=notes[index]);
+  $('#report-chart-title').textContent=`Doanh thu theo ${group==='day'?'ngày':group==='month'?'tháng':'năm'}`;
+  $('#report-chart').innerHTML=lineChart(points);
+  $$('.chart-grid .summary-line strong').forEach((node,index)=>node.textContent=money([total-serviceRevenue,serviceRevenue,total][index]));
+  $('#report-courts').innerHTML=byCourt.map(item=>`<div class="bar-row"><strong>${esc(item.name)}</strong><div class="bar-track"><div class="bar-fill" data-ratio="${total?item.amount/total*100:0}"></div></div><span>${money(item.amount)}</span></div>`).join('');
+  $$('.bar-fill[data-ratio]').forEach(node=>node.style.setProperty('--bar-value',Number(node.dataset.ratio)));
+  $('#report-customers').innerHTML=topCustomers.length?topCustomers.map(item=>`<div class="rank-item"><div><strong>${esc(item.name)}</strong><small>${item.count} lượt đặt trong kỳ</small></div><strong>${money(item.amount)}</strong></div>`).join(''):empty('Chưa có khách hàng trong kỳ.');
+  $('#report-services').innerHTML=topServices.length?topServices.map(item=>`<div class="rank-item"><strong>${esc(item.name)}</strong><span>${item.quantity} sản phẩm</span></div>`).join(''):empty('Chưa có dịch vụ trong kỳ.');
+  $('#report-hours').innerHTML=popularHours.length?popularHours.map(item=>`<div class="rank-item"><strong>${esc(item.name)}</strong><span>${item.count} lượt</span></div>`).join(''):empty('Chưa có lượt đặt trong kỳ.');
 }

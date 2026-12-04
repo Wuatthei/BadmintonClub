@@ -20,6 +20,118 @@
     {
       "key": "expected_role",
       "value": "customer"
+    },
+    {
+      "key": "run_create_court_tests",
+      "value": "false"
+    },
+    {
+      "key": "court_admin_email",
+      "value": ""
+    },
+    {
+      "key": "court_admin_password",
+      "value": ""
+    },
+    {
+      "key": "court_staff_email",
+      "value": ""
+    },
+    {
+      "key": "court_staff_password",
+      "value": ""
+    },
+    {
+      "key": "court_customer_email",
+      "value": ""
+    },
+    {
+      "key": "court_customer_password",
+      "value": ""
+    },
+    {
+      "key": "court_valid_image_enabled",
+      "value": "false"
+    },
+    {
+      "key": "court_invalid_image_enabled",
+      "value": "false"
+    },
+    {
+      "key": "court_big_image_enabled",
+      "value": "false"
+    },
+    {
+      "key": "run_court_management_tests",
+      "value": "false"
+    },
+    {
+      "key": "court_test_id",
+      "value": ""
+    },
+    {
+      "key": "court_test_code",
+      "value": ""
+    },
+    {
+      "key": "court_other_id",
+      "value": ""
+    },
+    {
+      "key": "court_other_code",
+      "value": ""
+    },
+    {
+      "key": "court_update_image_enabled",
+      "value": "false"
+    },
+    {
+      "key": "run_create_booking_tests",
+      "value": "false"
+    },
+    {
+      "key": "booking_admin_email",
+      "value": ""
+    },
+    {
+      "key": "booking_admin_password",
+      "value": ""
+    },
+    {
+      "key": "booking_customer_id",
+      "value": ""
+    },
+    {
+      "key": "booking_court_id",
+      "value": ""
+    },
+    {
+      "key": "booking_date",
+      "value": ""
+    },
+    {
+      "key": "booking_start",
+      "value": "10:00"
+    },
+    {
+      "key": "booking_end",
+      "value": "11:00"
+    },
+    {
+      "key": "run_booking_edit_tests",
+      "value": "false"
+    },
+    {
+      "key": "booking_edit_date",
+      "value": ""
+    },
+    {
+      "key": "booking_edit_id",
+      "value": ""
+    },
+    {
+      "key": "booking_edit_code",
+      "value": ""
     }
   ],
   "item": [
@@ -796,6 +908,4168 @@
               "pm.test(\"success đúng\", () => pm.expect(result.success).to.eql(false));"
             ]
           }
+        }
+      ]
+    },
+    {
+      "name": "24 - Thêm sân cầu lông (chạy riêng, bật biến)",
+      "description": "Mặc định bỏ qua. Đặt run_create_court_tests=true, điền ba tài khoản thử đã có, bật Cookie Jar. Chọn file và bật cờ riêng cho ba request upload. Thành công tạo sân mới; không xóa hoặc sửa bản ghi có sẵn. Xem CREATE_COURT_TESTS.md. Đã bổ sung GET get_courts.php sau khi tạo để kiểm tra sân được đọc lại từ MySQL, cùng kiểm tra quyền và method của danh sách.",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.collectionVariables.get(\"run_create_court_tests\") !== \"true\") pm.execution.skipRequest();"
+            ]
+          }
+        }
+      ],
+      "item": [
+        {
+          "name": "Admin và validation",
+          "item": [
+            {
+              "name": "01 - Đăng nhập Admin",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"{{court_admin_email}}\",\n  \"password\": \"{{court_admin_password}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": "{{base_url}}/backend/api/login.php"
+              },
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const suffix = Date.now().toString();",
+                      "pm.collectionVariables.set(\"court_test_code\", \"SAN_T\" + suffix);",
+                      "pm.collectionVariables.set(\"court_image_code\", \"SAN_I\" + suffix);",
+                      "pm.collectionVariables.set(\"court_bad_image_code\", \"SAN_E\" + suffix);"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                      "const result = pm.response.json();",
+                      "pm.test(\"Đúng role\", () => pm.expect(result.data.role).to.eql(\"admin\"));",
+                      "pm.test(\"Không trả mật khẩu\", () => pm.expect(result.data).not.to.have.property(\"password\"));"
+                    ]
+                  }
+                }
+              ],
+              "response": []
+            },
+            {
+              "name": "02 - Thêm sân không ảnh, status mặc định",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-Requested-With",
+                    "value": "XMLHttpRequest"
+                  }
+                ],
+                "url": "{{base_url}}/backend/api/create_court.php",
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "court_code",
+                      "value": "  {{court_test_code}}  ",
+                      "type": "text"
+                    },
+                    {
+                      "key": "court_name",
+                      "value": "Sân kiểm thử tiếng Việt",
+                      "type": "text"
+                    },
+                    {
+                      "key": "court_type",
+                      "value": "standard",
+                      "type": "text"
+                    },
+                    {
+                      "key": "price",
+                      "value": "80000",
+                      "type": "text"
+                    },
+                    {
+                      "key": "description",
+                      "value": "",
+                      "type": "text"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                      "const result = pm.response.json();",
+                      "pm.test(\"success đúng\", () => pm.expect(result.success).to.eql(true));",
+                      "pm.test(\"Thông báo JSON\", () => pm.expect(result.message).to.be.a(\"string\"));",
+                      "pm.test(\"Đủ thuộc tính sân\", () => pm.expect(result.data).to.have.all.keys(\"id\",\"court_code\",\"court_name\",\"court_type\",\"price\",\"image\",\"description\",\"status\"));",
+                      "pm.test(\"ID và giá hợp lệ\", () => { pm.expect(result.data.id).to.be.a(\"number\"); pm.expect(result.data.price).to.match(/^[0-9]+\\.[0-9]{2}$/); });",
+                      "pm.test(\"Chuẩn hóa mã và mặc định\", () => { pm.expect(result.data.court_code).to.eql(pm.collectionVariables.get(\"court_test_code\").toUpperCase()); pm.expect(result.data.image).to.eql(null); pm.expect(result.data.description).to.eql(null); pm.expect(result.data.status).to.eql(\"active\"); });"
+                    ]
+                  }
+                }
+              ],
+              "response": []
+            },
+            {
+              "name": "02b - Tải lại danh sách còn sân vừa lưu",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "X-Requested-With",
+                    "value": "XMLHttpRequest"
+                  }
+                ],
+                "url": "{{base_url}}/backend/api/get_courts.php"
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                      "const result = pm.response.json();",
+                      "pm.test(\"success đúng\", () => pm.expect(result.success).to.eql(true));",
+                      "pm.test(\"Danh sách từ DB\", () => { pm.expect(result.data).to.be.an(\"array\"); result.data.forEach(court => { pm.expect(court).to.have.all.keys(\"id\",\"court_code\",\"court_name\",\"court_type\",\"price\",\"image\",\"description\",\"status\"); }); });",
+                      "pm.test(\"Không cache dữ liệu sân\", () => pm.expect(pm.response.headers.get(\"Cache-Control\")).to.include(\"no-store\"));",
+                      "pm.test(\"Sân đã lưu vẫn tồn tại\", () => pm.expect(result.data.some(court => court.court_code === pm.collectionVariables.get(\"court_test_code\").toUpperCase())).to.eql(true));"
+                    ]
+                  }
+                }
+              ],
+              "response": []
+            },
+            {
+              "name": "03 - Trùng mã sân",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-Requested-With",
+                    "value": "XMLHttpRequest"
+                  }
+                ],
+                "url": "{{base_url}}/backend/api/create_court.php",
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "court_code",
+                      "value": "{{court_test_code}}",
+                      "type": "text"
+                    },
+                    {
+                      "key": "court_name",
+                      "value": "Sân kiểm thử tiếng Việt",
+                      "type": "text"
+                    },
+                    {
+                      "key": "court_type",
+                      "value": "standard",
+                      "type": "text"
+                    },
+                    {
+                      "key": "price",
+                      "value": "80000",
+                      "type": "text"
+                    },
+                    {
+                      "key": "description",
+                      "value": "",
+                      "type": "text"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));",
+                      "const result = pm.response.json();",
+                      "pm.test(\"success đúng\", () => pm.expect(result.success).to.eql(false));",
+                      "pm.test(\"Thông báo JSON\", () => pm.expect(result.message).to.be.a(\"string\"));",
+                      "pm.test(\"Đúng thông báo trùng\", () => pm.expect(result.message).to.eql(\"Mã sân đã tồn tại.\"));"
+                    ]
+                  }
+                }
+              ],
+              "response": []
+            },
+            {
+              "name": "04 - Thêm sân có ảnh hợp lệ (chọn file)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-Requested-With",
+                    "value": "XMLHttpRequest"
+                  }
+                ],
+                "url": "{{base_url}}/backend/api/create_court.php",
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "court_code",
+                      "value": "{{court_image_code}}",
+                      "type": "text"
+                    },
+                    {
+                      "key": "court_name",
+                      "value": "Sân kiểm thử tiếng Việt",
+                      "type": "text"
+                    },
+                    {
+                      "key": "court_type",
+                      "value": "premium",
+                      "type": "text"
+                    },
+                    {
+                      "key": "price",
+                      "value": "120000.25",
+                      "type": "text"
+                    },
+                    {
+                      "key": "description",
+                      "value": "",
+                      "type": "text"
+                    },
+                    {
+                      "key": "status",
+                      "value": "maintenance",
+                      "type": "text"
+                    },
+                    {
+                      "key": "image",
+                      "type": "file",
+                      "src": null
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "if (pm.collectionVariables.get(\"court_valid_image_enabled\") !== \"true\") pm.execution.skipRequest();"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                      "const result = pm.response.json();",
+                      "pm.test(\"success đúng\", () => pm.expect(result.success).to.eql(true));",
+                      "pm.test(\"Thông báo JSON\", () => pm.expect(result.message).to.be.a(\"string\"));",
+                      "pm.test(\"Đủ thuộc tính sân\", () => pm.expect(result.data).to.have.all.keys(\"id\",\"court_code\",\"court_name\",\"court_type\",\"price\",\"image\",\"description\",\"status\"));",
+                      "pm.test(\"ID và giá hợp lệ\", () => { pm.expect(result.data.id).to.be.a(\"number\"); pm.expect(result.data.price).to.match(/^[0-9]+\\.[0-9]{2}$/); });",
+                      "pm.test(\"Đường dẫn ảnh tương đối\", () => pm.expect(result.data.image).to.match(/^backend\\/uploads\\/courts\\/court_[a-f0-9]{32}\\.(jpg|png|webp)$/));"
+                    ]
+                  }
+                }
+              ],
+              "response": []
+            },
+            {
+              "name": "05 - Bỏ trống mã sân",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-Requested-With",
+                    "value": "XMLHttpRequest"
+                  }
+                ],
+                "url": "{{base_url}}/backend/api/create_court.php",
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "court_code",
+                      "value": "",
+                      "type": "text"
+                    },
+                    {
+                      "key": "court_name",
+                      "value": "Sân kiểm thử tiếng Việt",
+                      "type": "text"
+                    },
+                    {
+                      "key": "court_type",
+                      "value": "standard",
+                      "type": "text"
+                    },
+                    {
+                      "key": "price",
+                      "value": "80000",
+                      "type": "text"
+                    },
+                    {
+                      "key": "description",
+                      "value": "",
+                      "type": "text"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                      "const result = pm.response.json();",
+                      "pm.test(\"success đúng\", () => pm.expect(result.success).to.eql(false));",
+                      "pm.test(\"Thông báo JSON\", () => pm.expect(result.message).to.be.a(\"string\"));"
+                    ]
+                  }
+                }
+              ],
+              "response": []
+            },
+            {
+              "name": "06 - Bỏ trống tên sân",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-Requested-With",
+                    "value": "XMLHttpRequest"
+                  }
+                ],
+                "url": "{{base_url}}/backend/api/create_court.php",
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "court_code",
+                      "value": "{{court_test_code}}",
+                      "type": "text"
+                    },
+                    {
+                      "key": "court_name",
+                      "value": "",
+                      "type": "text"
+                    },
+                    {
+                      "key": "court_type",
+                      "value": "standard",
+                      "type": "text"
+                    },
+                    {
+                      "key": "price",
+                      "value": "80000",
+                      "type": "text"
+                    },
+                    {
+                      "key": "description",
+                      "value": "",
+                      "type": "text"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                      "const result = pm.response.json();",
+                      "pm.test(\"success đúng\", () => pm.expect(result.success).to.eql(false));",
+                      "pm.test(\"Thông báo JSON\", () => pm.expect(result.message).to.be.a(\"string\"));"
+                    ]
+                  }
+                }
+              ],
+              "response": []
+            },
+            {
+              "name": "07 - Đơn giá âm",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-Requested-With",
+                    "value": "XMLHttpRequest"
+                  }
+                ],
+                "url": "{{base_url}}/backend/api/create_court.php",
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "court_code",
+                      "value": "{{court_test_code}}",
+                      "type": "text"
+                    },
+                    {
+                      "key": "court_name",
+                      "value": "Sân kiểm thử tiếng Việt",
+                      "type": "text"
+                    },
+                    {
+                      "key": "court_type",
+                      "value": "standard",
+                      "type": "text"
+                    },
+                    {
+                      "key": "price",
+                      "value": "-1",
+                      "type": "text"
+                    },
+                    {
+                      "key": "description",
+                      "value": "",
+                      "type": "text"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                      "const result = pm.response.json();",
+                      "pm.test(\"success đúng\", () => pm.expect(result.success).to.eql(false));",
+                      "pm.test(\"Thông báo JSON\", () => pm.expect(result.message).to.be.a(\"string\"));"
+                    ]
+                  }
+                }
+              ],
+              "response": []
+            },
+            {
+              "name": "08 - Loại sân không hợp lệ",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-Requested-With",
+                    "value": "XMLHttpRequest"
+                  }
+                ],
+                "url": "{{base_url}}/backend/api/create_court.php",
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "court_code",
+                      "value": "{{court_test_code}}",
+                      "type": "text"
+                    },
+                    {
+                      "key": "court_name",
+                      "value": "Sân kiểm thử tiếng Việt",
+                      "type": "text"
+                    },
+                    {
+                      "key": "court_type",
+                      "value": "vip",
+                      "type": "text"
+                    },
+                    {
+                      "key": "price",
+                      "value": "80000",
+                      "type": "text"
+                    },
+                    {
+                      "key": "description",
+                      "value": "",
+                      "type": "text"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                      "const result = pm.response.json();",
+                      "pm.test(\"success đúng\", () => pm.expect(result.success).to.eql(false));",
+                      "pm.test(\"Thông báo JSON\", () => pm.expect(result.message).to.be.a(\"string\"));"
+                    ]
+                  }
+                }
+              ],
+              "response": []
+            },
+            {
+              "name": "09 - Trạng thái không hợp lệ",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-Requested-With",
+                    "value": "XMLHttpRequest"
+                  }
+                ],
+                "url": "{{base_url}}/backend/api/create_court.php",
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "court_code",
+                      "value": "{{court_test_code}}",
+                      "type": "text"
+                    },
+                    {
+                      "key": "court_name",
+                      "value": "Sân kiểm thử tiếng Việt",
+                      "type": "text"
+                    },
+                    {
+                      "key": "court_type",
+                      "value": "standard",
+                      "type": "text"
+                    },
+                    {
+                      "key": "price",
+                      "value": "80000",
+                      "type": "text"
+                    },
+                    {
+                      "key": "description",
+                      "value": "",
+                      "type": "text"
+                    },
+                    {
+                      "key": "status",
+                      "value": "blocked",
+                      "type": "text"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                      "const result = pm.response.json();",
+                      "pm.test(\"success đúng\", () => pm.expect(result.success).to.eql(false));",
+                      "pm.test(\"Thông báo JSON\", () => pm.expect(result.message).to.be.a(\"string\"));"
+                    ]
+                  }
+                }
+              ],
+              "response": []
+            },
+            {
+              "name": "10 - Quá hai số thập phân",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-Requested-With",
+                    "value": "XMLHttpRequest"
+                  }
+                ],
+                "url": "{{base_url}}/backend/api/create_court.php",
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "court_code",
+                      "value": "{{court_test_code}}",
+                      "type": "text"
+                    },
+                    {
+                      "key": "court_name",
+                      "value": "Sân kiểm thử tiếng Việt",
+                      "type": "text"
+                    },
+                    {
+                      "key": "court_type",
+                      "value": "standard",
+                      "type": "text"
+                    },
+                    {
+                      "key": "price",
+                      "value": "80000.123",
+                      "type": "text"
+                    },
+                    {
+                      "key": "description",
+                      "value": "",
+                      "type": "text"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                      "const result = pm.response.json();",
+                      "pm.test(\"success đúng\", () => pm.expect(result.success).to.eql(false));",
+                      "pm.test(\"Thông báo JSON\", () => pm.expect(result.message).to.be.a(\"string\"));"
+                    ]
+                  }
+                }
+              ],
+              "response": []
+            },
+            {
+              "name": "11 - Vượt DECIMAL(12,2)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-Requested-With",
+                    "value": "XMLHttpRequest"
+                  }
+                ],
+                "url": "{{base_url}}/backend/api/create_court.php",
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "court_code",
+                      "value": "{{court_test_code}}",
+                      "type": "text"
+                    },
+                    {
+                      "key": "court_name",
+                      "value": "Sân kiểm thử tiếng Việt",
+                      "type": "text"
+                    },
+                    {
+                      "key": "court_type",
+                      "value": "standard",
+                      "type": "text"
+                    },
+                    {
+                      "key": "price",
+                      "value": "10000000000",
+                      "type": "text"
+                    },
+                    {
+                      "key": "description",
+                      "value": "",
+                      "type": "text"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                      "const result = pm.response.json();",
+                      "pm.test(\"success đúng\", () => pm.expect(result.success).to.eql(false));",
+                      "pm.test(\"Thông báo JSON\", () => pm.expect(result.message).to.be.a(\"string\"));"
+                    ]
+                  }
+                }
+              ],
+              "response": []
+            },
+            {
+              "name": "12 - Mã sân quá 20 ký tự",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-Requested-With",
+                    "value": "XMLHttpRequest"
+                  }
+                ],
+                "url": "{{base_url}}/backend/api/create_court.php",
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "court_code",
+                      "value": "XXXXXXXXXXXXXXXXXXXXX",
+                      "type": "text"
+                    },
+                    {
+                      "key": "court_name",
+                      "value": "Sân kiểm thử tiếng Việt",
+                      "type": "text"
+                    },
+                    {
+                      "key": "court_type",
+                      "value": "standard",
+                      "type": "text"
+                    },
+                    {
+                      "key": "price",
+                      "value": "80000",
+                      "type": "text"
+                    },
+                    {
+                      "key": "description",
+                      "value": "",
+                      "type": "text"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                      "const result = pm.response.json();",
+                      "pm.test(\"success đúng\", () => pm.expect(result.success).to.eql(false));",
+                      "pm.test(\"Thông báo JSON\", () => pm.expect(result.message).to.be.a(\"string\"));"
+                    ]
+                  }
+                }
+              ],
+              "response": []
+            },
+            {
+              "name": "13 - Tên sân quá 100 ký tự",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-Requested-With",
+                    "value": "XMLHttpRequest"
+                  }
+                ],
+                "url": "{{base_url}}/backend/api/create_court.php",
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "court_code",
+                      "value": "{{court_test_code}}",
+                      "type": "text"
+                    },
+                    {
+                      "key": "court_name",
+                      "value": "ĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐ",
+                      "type": "text"
+                    },
+                    {
+                      "key": "court_type",
+                      "value": "standard",
+                      "type": "text"
+                    },
+                    {
+                      "key": "price",
+                      "value": "80000",
+                      "type": "text"
+                    },
+                    {
+                      "key": "description",
+                      "value": "",
+                      "type": "text"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                      "const result = pm.response.json();",
+                      "pm.test(\"success đúng\", () => pm.expect(result.success).to.eql(false));",
+                      "pm.test(\"Thông báo JSON\", () => pm.expect(result.message).to.be.a(\"string\"));"
+                    ]
+                  }
+                }
+              ],
+              "response": []
+            },
+            {
+              "name": "14 - File sai định dạng (chọn file)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-Requested-With",
+                    "value": "XMLHttpRequest"
+                  }
+                ],
+                "url": "{{base_url}}/backend/api/create_court.php",
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "court_code",
+                      "value": "{{court_bad_image_code}}",
+                      "type": "text"
+                    },
+                    {
+                      "key": "court_name",
+                      "value": "Sân kiểm thử tiếng Việt",
+                      "type": "text"
+                    },
+                    {
+                      "key": "court_type",
+                      "value": "standard",
+                      "type": "text"
+                    },
+                    {
+                      "key": "price",
+                      "value": "80000",
+                      "type": "text"
+                    },
+                    {
+                      "key": "description",
+                      "value": "",
+                      "type": "text"
+                    },
+                    {
+                      "key": "image",
+                      "type": "file",
+                      "src": null
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "if (pm.collectionVariables.get(\"court_invalid_image_enabled\") !== \"true\") pm.execution.skipRequest();"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 415\", () => pm.response.to.have.status(415));",
+                      "const result = pm.response.json();",
+                      "pm.test(\"success đúng\", () => pm.expect(result.success).to.eql(false));",
+                      "pm.test(\"Thông báo JSON\", () => pm.expect(result.message).to.be.a(\"string\"));"
+                    ]
+                  }
+                }
+              ],
+              "response": []
+            },
+            {
+              "name": "15 - File vượt 5 MB (chọn file)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-Requested-With",
+                    "value": "XMLHttpRequest"
+                  }
+                ],
+                "url": "{{base_url}}/backend/api/create_court.php",
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "court_code",
+                      "value": "{{court_bad_image_code}}",
+                      "type": "text"
+                    },
+                    {
+                      "key": "court_name",
+                      "value": "Sân kiểm thử tiếng Việt",
+                      "type": "text"
+                    },
+                    {
+                      "key": "court_type",
+                      "value": "standard",
+                      "type": "text"
+                    },
+                    {
+                      "key": "price",
+                      "value": "80000",
+                      "type": "text"
+                    },
+                    {
+                      "key": "description",
+                      "value": "",
+                      "type": "text"
+                    },
+                    {
+                      "key": "image",
+                      "type": "file",
+                      "src": null
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "if (pm.collectionVariables.get(\"court_big_image_enabled\") !== \"true\") pm.execution.skipRequest();"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 413\", () => pm.response.to.have.status(413));",
+                      "const result = pm.response.json();",
+                      "pm.test(\"success đúng\", () => pm.expect(result.success).to.eql(false));",
+                      "pm.test(\"Thông báo JSON\", () => pm.expect(result.message).to.be.a(\"string\"));"
+                    ]
+                  }
+                }
+              ],
+              "response": []
+            },
+            {
+              "name": "16 - Content-Type JSON không hỗ trợ",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-Requested-With",
+                    "value": "XMLHttpRequest"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{base_url}}/backend/api/create_court.php",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 415\", () => pm.response.to.have.status(415));",
+                      "const result = pm.response.json();",
+                      "pm.test(\"success đúng\", () => pm.expect(result.success).to.eql(false));",
+                      "pm.test(\"Thông báo JSON\", () => pm.expect(result.message).to.be.a(\"string\"));"
+                    ]
+                  }
+                }
+              ],
+              "response": []
+            },
+            {
+              "name": "17 - Thiếu header chống CSRF",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": "{{base_url}}/backend/api/create_court.php",
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "court_code",
+                      "value": "{{court_test_code}}",
+                      "type": "text"
+                    },
+                    {
+                      "key": "court_name",
+                      "value": "Sân kiểm thử tiếng Việt",
+                      "type": "text"
+                    },
+                    {
+                      "key": "court_type",
+                      "value": "standard",
+                      "type": "text"
+                    },
+                    {
+                      "key": "price",
+                      "value": "80000",
+                      "type": "text"
+                    },
+                    {
+                      "key": "description",
+                      "value": "",
+                      "type": "text"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
+                      "const result = pm.response.json();",
+                      "pm.test(\"success đúng\", () => pm.expect(result.success).to.eql(false));",
+                      "pm.test(\"Thông báo JSON\", () => pm.expect(result.message).to.be.a(\"string\"));"
+                    ]
+                  }
+                }
+              ],
+              "response": []
+            },
+            {
+              "name": "18 - Origin khác bị chặn",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-Requested-With",
+                    "value": "XMLHttpRequest"
+                  },
+                  {
+                    "key": "Origin",
+                    "value": "https://untrusted.example"
+                  }
+                ],
+                "url": "{{base_url}}/backend/api/create_court.php",
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "court_code",
+                      "value": "{{court_test_code}}",
+                      "type": "text"
+                    },
+                    {
+                      "key": "court_name",
+                      "value": "Sân kiểm thử tiếng Việt",
+                      "type": "text"
+                    },
+                    {
+                      "key": "court_type",
+                      "value": "standard",
+                      "type": "text"
+                    },
+                    {
+                      "key": "price",
+                      "value": "80000",
+                      "type": "text"
+                    },
+                    {
+                      "key": "description",
+                      "value": "",
+                      "type": "text"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
+                      "const result = pm.response.json();",
+                      "pm.test(\"success đúng\", () => pm.expect(result.success).to.eql(false));",
+                      "pm.test(\"Thông báo JSON\", () => pm.expect(result.message).to.be.a(\"string\"));"
+                    ]
+                  }
+                }
+              ],
+              "response": []
+            },
+            {
+              "name": "19 - GET không được hỗ trợ",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "X-Requested-With",
+                    "value": "XMLHttpRequest"
+                  }
+                ],
+                "url": "{{base_url}}/backend/api/create_court.php"
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 405\", () => pm.response.to.have.status(405));",
+                      "const result = pm.response.json();",
+                      "pm.test(\"success đúng\", () => pm.expect(result.success).to.eql(false));",
+                      "pm.test(\"Thông báo JSON\", () => pm.expect(result.message).to.be.a(\"string\"));"
+                    ]
+                  }
+                }
+              ],
+              "response": []
+            },
+            {
+              "name": "20 - POST danh sách trả 405",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-Requested-With",
+                    "value": "XMLHttpRequest"
+                  }
+                ],
+                "url": "{{base_url}}/backend/api/get_courts.php"
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 405\", () => pm.response.to.have.status(405));",
+                      "const result = pm.response.json();",
+                      "pm.test(\"success đúng\", () => pm.expect(result.success).to.eql(false));"
+                    ]
+                  }
+                }
+              ],
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Phân quyền và Session",
+          "item": [
+            {
+              "name": "01 - Đăng nhập Staff",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"{{court_staff_email}}\",\n  \"password\": \"{{court_staff_password}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": "{{base_url}}/backend/api/login.php"
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                      "const result = pm.response.json();",
+                      "pm.test(\"Đúng role\", () => pm.expect(result.data.role).to.eql(\"staff\"));",
+                      "pm.test(\"Không trả mật khẩu\", () => pm.expect(result.data).not.to.have.property(\"password\"));"
+                    ]
+                  }
+                }
+              ],
+              "response": []
+            },
+            {
+              "name": "02 - Staff không được thêm sân",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-Requested-With",
+                    "value": "XMLHttpRequest"
+                  }
+                ],
+                "url": "{{base_url}}/backend/api/create_court.php",
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "court_code",
+                      "value": "{{court_test_code}}",
+                      "type": "text"
+                    },
+                    {
+                      "key": "court_name",
+                      "value": "Sân kiểm thử tiếng Việt",
+                      "type": "text"
+                    },
+                    {
+                      "key": "court_type",
+                      "value": "standard",
+                      "type": "text"
+                    },
+                    {
+                      "key": "price",
+                      "value": "80000",
+                      "type": "text"
+                    },
+                    {
+                      "key": "description",
+                      "value": "",
+                      "type": "text"
+                    },
+                    {
+                      "key": "role",
+                      "value": "admin",
+                      "type": "text"
+                    },
+                    {
+                      "key": "user_id",
+                      "value": "1",
+                      "type": "text"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
+                      "const result = pm.response.json();",
+                      "pm.test(\"success đúng\", () => pm.expect(result.success).to.eql(false));",
+                      "pm.test(\"Thông báo JSON\", () => pm.expect(result.message).to.be.a(\"string\"));"
+                    ]
+                  }
+                }
+              ],
+              "response": []
+            },
+            {
+              "name": "02b - Staff không đọc danh sách quản trị",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "X-Requested-With",
+                    "value": "XMLHttpRequest"
+                  }
+                ],
+                "url": "{{base_url}}/backend/api/get_courts.php"
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
+                      "const result = pm.response.json();",
+                      "pm.test(\"success đúng\", () => pm.expect(result.success).to.eql(false));"
+                    ]
+                  }
+                }
+              ],
+              "response": []
+            },
+            {
+              "name": "03 - Đăng nhập Customer",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"{{court_customer_email}}\",\n  \"password\": \"{{court_customer_password}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": "{{base_url}}/backend/api/login.php"
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                      "const result = pm.response.json();",
+                      "pm.test(\"Đúng role\", () => pm.expect(result.data.role).to.eql(\"customer\"));",
+                      "pm.test(\"Không trả mật khẩu\", () => pm.expect(result.data).not.to.have.property(\"password\"));"
+                    ]
+                  }
+                }
+              ],
+              "response": []
+            },
+            {
+              "name": "04 - Customer không được thêm sân",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-Requested-With",
+                    "value": "XMLHttpRequest"
+                  }
+                ],
+                "url": "{{base_url}}/backend/api/create_court.php",
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "court_code",
+                      "value": "{{court_test_code}}",
+                      "type": "text"
+                    },
+                    {
+                      "key": "court_name",
+                      "value": "Sân kiểm thử tiếng Việt",
+                      "type": "text"
+                    },
+                    {
+                      "key": "court_type",
+                      "value": "standard",
+                      "type": "text"
+                    },
+                    {
+                      "key": "price",
+                      "value": "80000",
+                      "type": "text"
+                    },
+                    {
+                      "key": "description",
+                      "value": "",
+                      "type": "text"
+                    },
+                    {
+                      "key": "role",
+                      "value": "admin",
+                      "type": "text"
+                    },
+                    {
+                      "key": "user_id",
+                      "value": "1",
+                      "type": "text"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
+                      "const result = pm.response.json();",
+                      "pm.test(\"success đúng\", () => pm.expect(result.success).to.eql(false));",
+                      "pm.test(\"Thông báo JSON\", () => pm.expect(result.message).to.be.a(\"string\"));"
+                    ]
+                  }
+                }
+              ],
+              "response": []
+            },
+            {
+              "name": "04b - Customer không đọc danh sách quản trị",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "X-Requested-With",
+                    "value": "XMLHttpRequest"
+                  }
+                ],
+                "url": "{{base_url}}/backend/api/get_courts.php"
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
+                      "const result = pm.response.json();",
+                      "pm.test(\"success đúng\", () => pm.expect(result.success).to.eql(false));"
+                    ]
+                  }
+                }
+              ],
+              "response": []
+            },
+            {
+              "name": "05 - Logout để thử chưa đăng nhập",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-Requested-With",
+                    "value": "XMLHttpRequest"
+                  }
+                ],
+                "url": "{{base_url}}/backend/api/logout.php"
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                    ]
+                  }
+                }
+              ],
+              "response": []
+            },
+            {
+              "name": "06 - Chưa đăng nhập bị từ chối",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-Requested-With",
+                    "value": "XMLHttpRequest"
+                  }
+                ],
+                "url": "{{base_url}}/backend/api/create_court.php",
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "court_code",
+                      "value": "{{court_test_code}}",
+                      "type": "text"
+                    },
+                    {
+                      "key": "court_name",
+                      "value": "Sân kiểm thử tiếng Việt",
+                      "type": "text"
+                    },
+                    {
+                      "key": "court_type",
+                      "value": "standard",
+                      "type": "text"
+                    },
+                    {
+                      "key": "price",
+                      "value": "80000",
+                      "type": "text"
+                    },
+                    {
+                      "key": "description",
+                      "value": "",
+                      "type": "text"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+                      "const result = pm.response.json();",
+                      "pm.test(\"success đúng\", () => pm.expect(result.success).to.eql(false));",
+                      "pm.test(\"Thông báo JSON\", () => pm.expect(result.message).to.be.a(\"string\"));"
+                    ]
+                  }
+                }
+              ],
+              "response": []
+            },
+            {
+              "name": "07 - Chưa đăng nhập không đọc danh sách",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "X-Requested-With",
+                    "value": "XMLHttpRequest"
+                  }
+                ],
+                "url": "{{base_url}}/backend/api/get_courts.php"
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+                      "const result = pm.response.json();",
+                      "pm.test(\"success đúng\", () => pm.expect(result.success).to.eql(false));"
+                    ]
+                  }
+                }
+              ],
+              "response": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "25 - Xem, sửa, xóa sân (chạy riêng, tạo và dọn sân thử)",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.collectionVariables.get(\"run_court_management_tests\") !== \"true\") pm.execution.skipRequest();"
+            ]
+          }
+        }
+      ],
+      "item": [
+        {
+          "name": "01 - Đăng nhập admin",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Requested-With",
+                "value": "XMLHttpRequest"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/backend/api/login.php",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\": \"{{court_admin_email}}\", \"password\": \"{{court_admin_password}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"JSON UTF-8\", () => pm.expect(pm.response.json().success).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "02 - Tạo sân tạm A",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Requested-With",
+                "value": "XMLHttpRequest"
+              }
+            ],
+            "url": "{{base_url}}/backend/api/create_court.php",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "court_code",
+                  "value": "{{court_test_code}}",
+                  "type": "text"
+                },
+                {
+                  "key": "court_name",
+                  "value": "Sân kiểm thử quản lý",
+                  "type": "text"
+                },
+                {
+                  "key": "court_type",
+                  "value": "standard",
+                  "type": "text"
+                },
+                {
+                  "key": "price",
+                  "value": "80000.25",
+                  "type": "text"
+                },
+                {
+                  "key": "description",
+                  "value": "Sân tạm để kiểm thử; sẽ xóa cuối folder.",
+                  "type": "text"
+                },
+                {
+                  "key": "status",
+                  "value": "active",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const stamp = Date.now().toString();",
+                  "pm.collectionVariables.set(\"court_test_code\", \"TEST_\"+stamp);",
+                  "pm.collectionVariables.set(\"court_other_code\", \"TEST_B\"+stamp);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"JSON UTF-8\", () => pm.expect(pm.response.json().success).to.eql(true));",
+                  "pm.collectionVariables.set(\"court_test_id\", pm.response.json().data.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "03 - Tạo sân tạm B để thử trùng mã",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Requested-With",
+                "value": "XMLHttpRequest"
+              }
+            ],
+            "url": "{{base_url}}/backend/api/create_court.php",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "court_code",
+                  "value": "{{court_other_code}}",
+                  "type": "text"
+                },
+                {
+                  "key": "court_name",
+                  "value": "Sân kiểm thử quản lý",
+                  "type": "text"
+                },
+                {
+                  "key": "court_type",
+                  "value": "standard",
+                  "type": "text"
+                },
+                {
+                  "key": "price",
+                  "value": "80000.25",
+                  "type": "text"
+                },
+                {
+                  "key": "description",
+                  "value": "Sân tạm để kiểm thử; sẽ xóa cuối folder.",
+                  "type": "text"
+                },
+                {
+                  "key": "status",
+                  "value": "active",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"JSON UTF-8\", () => pm.expect(pm.response.json().success).to.eql(true));",
+                  "pm.collectionVariables.set(\"court_other_id\", pm.response.json().data.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "04 - Xem sân",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Requested-With",
+                "value": "XMLHttpRequest"
+              }
+            ],
+            "url": "{{base_url}}/backend/api/get_court_detail.php?id={{court_test_id}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"JSON UTF-8\", () => pm.expect(pm.response.json().success).to.eql(true));",
+                  "pm.test(\"Đúng sân và đủ ngày giờ\",()=>{const d=pm.response.json().data;pm.expect(String(d.id)).to.eql(String(pm.collectionVariables.get(\"court_test_id\")));pm.expect(d).to.have.keys(\"id\",\"court_code\",\"court_name\",\"court_type\",\"price\",\"image\",\"description\",\"status\",\"created_at\",\"updated_at\");});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "05 - Xem không tồn tại",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Requested-With",
+                "value": "XMLHttpRequest"
+              }
+            ],
+            "url": "{{base_url}}/backend/api/get_court_detail.php?id=2147483647"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"JSON UTF-8\", () => pm.expect(pm.response.json().success).to.eql(false));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "06 - Sửa giữ nguyên mã và ảnh",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Requested-With",
+                "value": "XMLHttpRequest"
+              }
+            ],
+            "url": "{{base_url}}/backend/api/update_court.php",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "id",
+                  "value": "{{court_test_id}}",
+                  "type": "text"
+                },
+                {
+                  "key": "court_code",
+                  "value": "{{court_test_code}}",
+                  "type": "text"
+                },
+                {
+                  "key": "court_name",
+                  "value": "Sân kiểm thử quản lý",
+                  "type": "text"
+                },
+                {
+                  "key": "court_type",
+                  "value": "premium",
+                  "type": "text"
+                },
+                {
+                  "key": "price",
+                  "value": "120000.50",
+                  "type": "text"
+                },
+                {
+                  "key": "description",
+                  "value": "Sân tạm để kiểm thử; sẽ xóa cuối folder.",
+                  "type": "text"
+                },
+                {
+                  "key": "status",
+                  "value": "maintenance",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"JSON UTF-8\", () => pm.expect(pm.response.json().success).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "07 - Sửa không thay đổi vẫn thành công",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Requested-With",
+                "value": "XMLHttpRequest"
+              }
+            ],
+            "url": "{{base_url}}/backend/api/update_court.php",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "id",
+                  "value": "{{court_test_id}}",
+                  "type": "text"
+                },
+                {
+                  "key": "court_code",
+                  "value": "{{court_test_code}}",
+                  "type": "text"
+                },
+                {
+                  "key": "court_name",
+                  "value": "Sân kiểm thử quản lý",
+                  "type": "text"
+                },
+                {
+                  "key": "court_type",
+                  "value": "premium",
+                  "type": "text"
+                },
+                {
+                  "key": "price",
+                  "value": "120000.50",
+                  "type": "text"
+                },
+                {
+                  "key": "description",
+                  "value": "Sân tạm để kiểm thử; sẽ xóa cuối folder.",
+                  "type": "text"
+                },
+                {
+                  "key": "status",
+                  "value": "maintenance",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"JSON UTF-8\", () => pm.expect(pm.response.json().success).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "08 - Trùng mã sân B",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Requested-With",
+                "value": "XMLHttpRequest"
+              }
+            ],
+            "url": "{{base_url}}/backend/api/update_court.php",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "id",
+                  "value": "{{court_test_id}}",
+                  "type": "text"
+                },
+                {
+                  "key": "court_code",
+                  "value": "{{court_other_code}}",
+                  "type": "text"
+                },
+                {
+                  "key": "court_name",
+                  "value": "Sân kiểm thử quản lý",
+                  "type": "text"
+                },
+                {
+                  "key": "court_type",
+                  "value": "standard",
+                  "type": "text"
+                },
+                {
+                  "key": "price",
+                  "value": "80000.25",
+                  "type": "text"
+                },
+                {
+                  "key": "description",
+                  "value": "Sân tạm để kiểm thử; sẽ xóa cuối folder.",
+                  "type": "text"
+                },
+                {
+                  "key": "status",
+                  "value": "active",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"JSON UTF-8\", () => pm.expect(pm.response.json().success).to.eql(false));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "09 - Giá âm",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Requested-With",
+                "value": "XMLHttpRequest"
+              }
+            ],
+            "url": "{{base_url}}/backend/api/update_court.php",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "id",
+                  "value": "{{court_test_id}}",
+                  "type": "text"
+                },
+                {
+                  "key": "court_code",
+                  "value": "{{court_test_code}}",
+                  "type": "text"
+                },
+                {
+                  "key": "court_name",
+                  "value": "Sân kiểm thử quản lý",
+                  "type": "text"
+                },
+                {
+                  "key": "court_type",
+                  "value": "standard",
+                  "type": "text"
+                },
+                {
+                  "key": "price",
+                  "value": "-1",
+                  "type": "text"
+                },
+                {
+                  "key": "description",
+                  "value": "Sân tạm để kiểm thử; sẽ xóa cuối folder.",
+                  "type": "text"
+                },
+                {
+                  "key": "status",
+                  "value": "active",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"JSON UTF-8\", () => pm.expect(pm.response.json().success).to.eql(false));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "10 - Giá quá DECIMAL",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Requested-With",
+                "value": "XMLHttpRequest"
+              }
+            ],
+            "url": "{{base_url}}/backend/api/update_court.php",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "id",
+                  "value": "{{court_test_id}}",
+                  "type": "text"
+                },
+                {
+                  "key": "court_code",
+                  "value": "{{court_test_code}}",
+                  "type": "text"
+                },
+                {
+                  "key": "court_name",
+                  "value": "Sân kiểm thử quản lý",
+                  "type": "text"
+                },
+                {
+                  "key": "court_type",
+                  "value": "standard",
+                  "type": "text"
+                },
+                {
+                  "key": "price",
+                  "value": "10000000000",
+                  "type": "text"
+                },
+                {
+                  "key": "description",
+                  "value": "Sân tạm để kiểm thử; sẽ xóa cuối folder.",
+                  "type": "text"
+                },
+                {
+                  "key": "status",
+                  "value": "active",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"JSON UTF-8\", () => pm.expect(pm.response.json().success).to.eql(false));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "11 - Loại không hợp lệ",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Requested-With",
+                "value": "XMLHttpRequest"
+              }
+            ],
+            "url": "{{base_url}}/backend/api/update_court.php",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "id",
+                  "value": "{{court_test_id}}",
+                  "type": "text"
+                },
+                {
+                  "key": "court_code",
+                  "value": "{{court_test_code}}",
+                  "type": "text"
+                },
+                {
+                  "key": "court_name",
+                  "value": "Sân kiểm thử quản lý",
+                  "type": "text"
+                },
+                {
+                  "key": "court_type",
+                  "value": "vip",
+                  "type": "text"
+                },
+                {
+                  "key": "price",
+                  "value": "80000.25",
+                  "type": "text"
+                },
+                {
+                  "key": "description",
+                  "value": "Sân tạm để kiểm thử; sẽ xóa cuối folder.",
+                  "type": "text"
+                },
+                {
+                  "key": "status",
+                  "value": "active",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"JSON UTF-8\", () => pm.expect(pm.response.json().success).to.eql(false));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "12 - Trạng thái không hợp lệ",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Requested-With",
+                "value": "XMLHttpRequest"
+              }
+            ],
+            "url": "{{base_url}}/backend/api/update_court.php",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "id",
+                  "value": "{{court_test_id}}",
+                  "type": "text"
+                },
+                {
+                  "key": "court_code",
+                  "value": "{{court_test_code}}",
+                  "type": "text"
+                },
+                {
+                  "key": "court_name",
+                  "value": "Sân kiểm thử quản lý",
+                  "type": "text"
+                },
+                {
+                  "key": "court_type",
+                  "value": "standard",
+                  "type": "text"
+                },
+                {
+                  "key": "price",
+                  "value": "80000.25",
+                  "type": "text"
+                },
+                {
+                  "key": "description",
+                  "value": "Sân tạm để kiểm thử; sẽ xóa cuối folder.",
+                  "type": "text"
+                },
+                {
+                  "key": "status",
+                  "value": "deleted",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"JSON UTF-8\", () => pm.expect(pm.response.json().success).to.eql(false));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "13 - ID không hợp lệ",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Requested-With",
+                "value": "XMLHttpRequest"
+              }
+            ],
+            "url": "{{base_url}}/backend/api/update_court.php",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "id",
+                  "value": "1abc",
+                  "type": "text"
+                },
+                {
+                  "key": "court_code",
+                  "value": "{{court_test_code}}",
+                  "type": "text"
+                },
+                {
+                  "key": "court_name",
+                  "value": "Sân kiểm thử quản lý",
+                  "type": "text"
+                },
+                {
+                  "key": "court_type",
+                  "value": "standard",
+                  "type": "text"
+                },
+                {
+                  "key": "price",
+                  "value": "80000.25",
+                  "type": "text"
+                },
+                {
+                  "key": "description",
+                  "value": "Sân tạm để kiểm thử; sẽ xóa cuối folder.",
+                  "type": "text"
+                },
+                {
+                  "key": "status",
+                  "value": "active",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"JSON UTF-8\", () => pm.expect(pm.response.json().success).to.eql(false));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "14 - Tên trống",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Requested-With",
+                "value": "XMLHttpRequest"
+              }
+            ],
+            "url": "{{base_url}}/backend/api/update_court.php",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "id",
+                  "value": "{{court_test_id}}",
+                  "type": "text"
+                },
+                {
+                  "key": "court_code",
+                  "value": "{{court_test_code}}",
+                  "type": "text"
+                },
+                {
+                  "key": "court_name",
+                  "value": "",
+                  "type": "text"
+                },
+                {
+                  "key": "court_type",
+                  "value": "standard",
+                  "type": "text"
+                },
+                {
+                  "key": "price",
+                  "value": "80000.25",
+                  "type": "text"
+                },
+                {
+                  "key": "description",
+                  "value": "Sân tạm để kiểm thử; sẽ xóa cuối folder.",
+                  "type": "text"
+                },
+                {
+                  "key": "status",
+                  "value": "active",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"JSON UTF-8\", () => pm.expect(pm.response.json().success).to.eql(false));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "15 - Sửa sân không tồn tại",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Requested-With",
+                "value": "XMLHttpRequest"
+              }
+            ],
+            "url": "{{base_url}}/backend/api/update_court.php",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "id",
+                  "value": "2147483647",
+                  "type": "text"
+                },
+                {
+                  "key": "court_code",
+                  "value": "{{court_test_code}}",
+                  "type": "text"
+                },
+                {
+                  "key": "court_name",
+                  "value": "Sân kiểm thử quản lý",
+                  "type": "text"
+                },
+                {
+                  "key": "court_type",
+                  "value": "standard",
+                  "type": "text"
+                },
+                {
+                  "key": "price",
+                  "value": "80000.25",
+                  "type": "text"
+                },
+                {
+                  "key": "description",
+                  "value": "Sân tạm để kiểm thử; sẽ xóa cuối folder.",
+                  "type": "text"
+                },
+                {
+                  "key": "status",
+                  "value": "active",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"JSON UTF-8\", () => pm.expect(pm.response.json().success).to.eql(false));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "16 - Thay ảnh (chọn file trước)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Requested-With",
+                "value": "XMLHttpRequest"
+              }
+            ],
+            "url": "{{base_url}}/backend/api/update_court.php",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "id",
+                  "value": "{{court_test_id}}",
+                  "type": "text"
+                },
+                {
+                  "key": "court_code",
+                  "value": "{{court_test_code}}",
+                  "type": "text"
+                },
+                {
+                  "key": "court_name",
+                  "value": "Sân kiểm thử quản lý",
+                  "type": "text"
+                },
+                {
+                  "key": "court_type",
+                  "value": "standard",
+                  "type": "text"
+                },
+                {
+                  "key": "price",
+                  "value": "80000.25",
+                  "type": "text"
+                },
+                {
+                  "key": "description",
+                  "value": "Sân tạm để kiểm thử; sẽ xóa cuối folder.",
+                  "type": "text"
+                },
+                {
+                  "key": "status",
+                  "value": "active",
+                  "type": "text"
+                },
+                {
+                  "key": "image",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.collectionVariables.get(\"court_update_image_enabled\") !== \"true\") pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"JSON UTF-8\", () => pm.expect(pm.response.json().success).to.eql(true));",
+                  "pm.test(\"Có đường dẫn ảnh upload\",()=>pm.expect(pm.response.json().data.image).to.match(/^backend\\/uploads\\/courts\\/court_[a-f0-9]{32}\\.(jpg|png|webp)$/));",
+                  "pm.collectionVariables.set(\"court_expected_image\",pm.response.json().data.image);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "17 - Giữ lại ảnh đã thay",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Requested-With",
+                "value": "XMLHttpRequest"
+              }
+            ],
+            "url": "{{base_url}}/backend/api/update_court.php",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "id",
+                  "value": "{{court_test_id}}",
+                  "type": "text"
+                },
+                {
+                  "key": "court_code",
+                  "value": "{{court_test_code}}",
+                  "type": "text"
+                },
+                {
+                  "key": "court_name",
+                  "value": "Sân kiểm thử quản lý",
+                  "type": "text"
+                },
+                {
+                  "key": "court_type",
+                  "value": "standard",
+                  "type": "text"
+                },
+                {
+                  "key": "price",
+                  "value": "80000.25",
+                  "type": "text"
+                },
+                {
+                  "key": "description",
+                  "value": "Sân tạm để kiểm thử; sẽ xóa cuối folder.",
+                  "type": "text"
+                },
+                {
+                  "key": "status",
+                  "value": "active",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.collectionVariables.get(\"court_update_image_enabled\") !== \"true\") pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"JSON UTF-8\", () => pm.expect(pm.response.json().success).to.eql(true));",
+                  "pm.test(\"Giữ nguyên ảnh\",()=>pm.expect(pm.response.json().data.image).to.eql(pm.collectionVariables.get(\"court_expected_image\")));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "18 - Thiếu header CSRF",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{base_url}}/backend/api/update_court.php",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "id",
+                  "value": "{{court_test_id}}",
+                  "type": "text"
+                },
+                {
+                  "key": "court_code",
+                  "value": "{{court_test_code}}",
+                  "type": "text"
+                },
+                {
+                  "key": "court_name",
+                  "value": "Sân kiểm thử quản lý",
+                  "type": "text"
+                },
+                {
+                  "key": "court_type",
+                  "value": "standard",
+                  "type": "text"
+                },
+                {
+                  "key": "price",
+                  "value": "80000.25",
+                  "type": "text"
+                },
+                {
+                  "key": "description",
+                  "value": "Sân tạm để kiểm thử; sẽ xóa cuối folder.",
+                  "type": "text"
+                },
+                {
+                  "key": "status",
+                  "value": "active",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"JSON UTF-8\", () => pm.expect(pm.response.json().success).to.eql(false));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "19 - Origin khác bị chặn",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "X-Requested-With",
+                "value": "XMLHttpRequest"
+              },
+              {
+                "key": "Origin",
+                "value": "https://example.invalid"
+              }
+            ],
+            "url": "{{base_url}}/backend/api/delete_court.php?id={{court_test_id}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"JSON UTF-8\", () => pm.expect(pm.response.json().success).to.eql(false));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "20 - Sai method get_court_detail.php",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Requested-With",
+                "value": "XMLHttpRequest"
+              }
+            ],
+            "url": "{{base_url}}/backend/api/get_court_detail.php"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 405\", () => pm.response.to.have.status(405));",
+                  "pm.test(\"JSON UTF-8\", () => pm.expect(pm.response.json().success).to.eql(false));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "21 - Sai method update_court.php",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Requested-With",
+                "value": "XMLHttpRequest"
+              }
+            ],
+            "url": "{{base_url}}/backend/api/update_court.php"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 405\", () => pm.response.to.have.status(405));",
+                  "pm.test(\"JSON UTF-8\", () => pm.expect(pm.response.json().success).to.eql(false));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "22 - Sai method delete_court.php",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Requested-With",
+                "value": "XMLHttpRequest"
+              }
+            ],
+            "url": "{{base_url}}/backend/api/delete_court.php"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 405\", () => pm.response.to.have.status(405));",
+                  "pm.test(\"JSON UTF-8\", () => pm.expect(pm.response.json().success).to.eql(false));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "23 - Đăng nhập staff",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Requested-With",
+                "value": "XMLHttpRequest"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/backend/api/login.php",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\": \"{{court_staff_email}}\", \"password\": \"{{court_staff_password}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"JSON UTF-8\", () => pm.expect(pm.response.json().success).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "24 - staff không được xem",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Requested-With",
+                "value": "XMLHttpRequest"
+              }
+            ],
+            "url": "{{base_url}}/backend/api/get_court_detail.php?id={{court_test_id}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"JSON UTF-8\", () => pm.expect(pm.response.json().success).to.eql(false));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "25 - staff không được sửa",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Requested-With",
+                "value": "XMLHttpRequest"
+              }
+            ],
+            "url": "{{base_url}}/backend/api/update_court.php",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "id",
+                  "value": "{{court_test_id}}",
+                  "type": "text"
+                },
+                {
+                  "key": "court_code",
+                  "value": "{{court_test_code}}",
+                  "type": "text"
+                },
+                {
+                  "key": "court_name",
+                  "value": "Sân kiểm thử quản lý",
+                  "type": "text"
+                },
+                {
+                  "key": "court_type",
+                  "value": "standard",
+                  "type": "text"
+                },
+                {
+                  "key": "price",
+                  "value": "80000.25",
+                  "type": "text"
+                },
+                {
+                  "key": "description",
+                  "value": "Sân tạm để kiểm thử; sẽ xóa cuối folder.",
+                  "type": "text"
+                },
+                {
+                  "key": "status",
+                  "value": "active",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"JSON UTF-8\", () => pm.expect(pm.response.json().success).to.eql(false));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "26 - staff không được xóa",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "X-Requested-With",
+                "value": "XMLHttpRequest"
+              }
+            ],
+            "url": "{{base_url}}/backend/api/delete_court.php?id={{court_test_id}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"JSON UTF-8\", () => pm.expect(pm.response.json().success).to.eql(false));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "27 - Đăng nhập customer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Requested-With",
+                "value": "XMLHttpRequest"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/backend/api/login.php",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\": \"{{court_customer_email}}\", \"password\": \"{{court_customer_password}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"JSON UTF-8\", () => pm.expect(pm.response.json().success).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "28 - customer không được xem",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Requested-With",
+                "value": "XMLHttpRequest"
+              }
+            ],
+            "url": "{{base_url}}/backend/api/get_court_detail.php?id={{court_test_id}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"JSON UTF-8\", () => pm.expect(pm.response.json().success).to.eql(false));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "29 - customer không được sửa",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Requested-With",
+                "value": "XMLHttpRequest"
+              }
+            ],
+            "url": "{{base_url}}/backend/api/update_court.php",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "id",
+                  "value": "{{court_test_id}}",
+                  "type": "text"
+                },
+                {
+                  "key": "court_code",
+                  "value": "{{court_test_code}}",
+                  "type": "text"
+                },
+                {
+                  "key": "court_name",
+                  "value": "Sân kiểm thử quản lý",
+                  "type": "text"
+                },
+                {
+                  "key": "court_type",
+                  "value": "standard",
+                  "type": "text"
+                },
+                {
+                  "key": "price",
+                  "value": "80000.25",
+                  "type": "text"
+                },
+                {
+                  "key": "description",
+                  "value": "Sân tạm để kiểm thử; sẽ xóa cuối folder.",
+                  "type": "text"
+                },
+                {
+                  "key": "status",
+                  "value": "active",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"JSON UTF-8\", () => pm.expect(pm.response.json().success).to.eql(false));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "30 - customer không được xóa",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "X-Requested-With",
+                "value": "XMLHttpRequest"
+              }
+            ],
+            "url": "{{base_url}}/backend/api/delete_court.php?id={{court_test_id}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"JSON UTF-8\", () => pm.expect(pm.response.json().success).to.eql(false));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "31 - Đăng nhập admin",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Requested-With",
+                "value": "XMLHttpRequest"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/backend/api/login.php",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\": \"{{court_admin_email}}\", \"password\": \"{{court_admin_password}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"JSON UTF-8\", () => pm.expect(pm.response.json().success).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "32 - Xóa sân thử A",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "X-Requested-With",
+                "value": "XMLHttpRequest"
+              }
+            ],
+            "url": "{{base_url}}/backend/api/delete_court.php?id={{court_test_id}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"JSON UTF-8\", () => pm.expect(pm.response.json().success).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "33 - Xóa lại sân không tồn tại",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "X-Requested-With",
+                "value": "XMLHttpRequest"
+              }
+            ],
+            "url": "{{base_url}}/backend/api/delete_court.php?id={{court_test_id}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"JSON UTF-8\", () => pm.expect(pm.response.json().success).to.eql(false));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "34 - Xóa sân thử B",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "X-Requested-With",
+                "value": "XMLHttpRequest"
+              }
+            ],
+            "url": "{{base_url}}/backend/api/delete_court.php?id={{court_other_id}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"JSON UTF-8\", () => pm.expect(pm.response.json().success).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "35 - Danh sách sau khi xóa",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Requested-With",
+                "value": "XMLHttpRequest"
+              }
+            ],
+            "url": "{{base_url}}/backend/api/get_courts.php"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"JSON UTF-8\", () => pm.expect(pm.response.json().success).to.eql(true));",
+                  "pm.test(\"Không còn hai sân thử\",()=>{const ids=pm.response.json().data.map(x=>String(x.id));pm.expect(ids).not.to.include(String(pm.collectionVariables.get(\"court_test_id\")));pm.expect(ids).not.to.include(String(pm.collectionVariables.get(\"court_other_id\")));});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "36 - Đăng xuất",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Requested-With",
+                "value": "XMLHttpRequest"
+              }
+            ],
+            "url": "{{base_url}}/backend/api/logout.php"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"JSON UTF-8\", () => pm.expect(pm.response.json().success).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "37 - Chưa đăng nhập get_court_detail.php?id=1",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Requested-With",
+                "value": "XMLHttpRequest"
+              }
+            ],
+            "url": "{{base_url}}/backend/api/get_court_detail.php?id=1"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"JSON UTF-8\", () => pm.expect(pm.response.json().success).to.eql(false));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "38 - Chưa đăng nhập update_court.php",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Requested-With",
+                "value": "XMLHttpRequest"
+              }
+            ],
+            "url": "{{base_url}}/backend/api/update_court.php",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "id",
+                  "value": "{{court_test_id}}",
+                  "type": "text"
+                },
+                {
+                  "key": "court_code",
+                  "value": "{{court_test_code}}",
+                  "type": "text"
+                },
+                {
+                  "key": "court_name",
+                  "value": "Sân kiểm thử quản lý",
+                  "type": "text"
+                },
+                {
+                  "key": "court_type",
+                  "value": "standard",
+                  "type": "text"
+                },
+                {
+                  "key": "price",
+                  "value": "80000.25",
+                  "type": "text"
+                },
+                {
+                  "key": "description",
+                  "value": "Sân tạm để kiểm thử; sẽ xóa cuối folder.",
+                  "type": "text"
+                },
+                {
+                  "key": "status",
+                  "value": "active",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"JSON UTF-8\", () => pm.expect(pm.response.json().success).to.eql(false));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "39 - Chưa đăng nhập delete_court.php?id=1",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "X-Requested-With",
+                "value": "XMLHttpRequest"
+              }
+            ],
+            "url": "{{base_url}}/backend/api/delete_court.php?id=1"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"JSON UTF-8\", () => pm.expect(pm.response.json().success).to.eql(false));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "26 - Tạo lịch đặt sân Admin (chạy riêng, tạo một đơn thử)",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if(pm.collectionVariables.get(\"run_create_booking_tests\")!==\"true\")pm.execution.skipRequest();"
+            ]
+          }
+        }
+      ],
+      "item": [
+        {
+          "name": "01 - Đăng nhập Admin thử",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/backend/api/login.php",
+            "header": [
+              {
+                "key": "X-Requested-With",
+                "value": "XMLHttpRequest"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\":\"{{booking_admin_email}}\",\"password\":\"{{booking_admin_password}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+                  "pm.test(\"Success flag\",()=>pm.expect(pm.response.json().success).to.eql(true));",
+                  "pm.test(\"Role admin\",()=>pm.expect(pm.response.json().data.role).to.eql(\"admin\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "02 - Lấy sân và khách hàng thật",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/backend/api/get_booking_form_data.php",
+            "header": [
+              {
+                "key": "X-Requested-With",
+                "value": "XMLHttpRequest"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+                  "pm.test(\"Success flag\",()=>pm.expect(pm.response.json().success).to.eql(true));",
+                  "const d=pm.response.json().data;",
+                  "if(!pm.collectionVariables.get(\"booking_customer_id\") && d.customers.length) pm.collectionVariables.set(\"booking_customer_id\",d.customers[0].id);",
+                  "const court=d.courts.find(c=>c.status===\"active\"); if(!pm.collectionVariables.get(\"booking_court_id\") && court) pm.collectionVariables.set(\"booking_court_id\",court.id);",
+                  "if(!pm.collectionVariables.get(\"booking_date\")) pm.collectionVariables.set(\"booking_date\",new Date(Date.now()+(14*24+7)*3600000).toISOString().slice(0,10));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "03 - Tạo một lịch thử",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/backend/api/create_booking.php",
+            "header": [
+              {
+                "key": "X-Requested-With",
+                "value": "XMLHttpRequest"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customer_id\": {{booking_customer_id}},\n  \"court_id\": {{booking_court_id}},\n  \"booking_date\": \"{{booking_date}}\",\n  \"start_time\": \"{{booking_start}}\",\n  \"end_time\": \"{{booking_end}}\",\n  \"payment_method\": \"cash\",\n  \"note\": \"POSTMAN_TEST_CREATE_BOOKING\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\",()=>pm.response.to.have.status(201));",
+                  "pm.test(\"Success flag\",()=>pm.expect(pm.response.json().success).to.eql(true));",
+                  "const b=pm.response.json().data;pm.collectionVariables.set(\"created_booking_id\",b.id);pm.collectionVariables.set(\"created_booking_code\",b.booking_code);",
+                  "pm.test(\"Server sets state\",()=>{pm.expect(b.status).to.eql(\"confirmed\");pm.expect(b.payment_status).to.eql(\"unpaid\");pm.expect(b.service_fee).to.eql(\"0.00\");pm.expect(b.discount).to.eql(\"0.00\");});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "04 - Danh sách sau khi tạo",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/backend/api/get_bookings.php",
+            "header": [
+              {
+                "key": "X-Requested-With",
+                "value": "XMLHttpRequest"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+                  "pm.test(\"Success flag\",()=>pm.expect(pm.response.json().success).to.eql(true));",
+                  "pm.test(\"Created booking exists\",()=>pm.expect(pm.response.json().data.some(b=>String(b.id)===String(pm.collectionVariables.get(\"created_booking_id\")))).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "05 - Trùng khung giờ bị từ chối",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/backend/api/create_booking.php",
+            "header": [
+              {
+                "key": "X-Requested-With",
+                "value": "XMLHttpRequest"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customer_id\": {{booking_customer_id}},\n  \"court_id\": {{booking_court_id}},\n  \"booking_date\": \"{{booking_date}}\",\n  \"start_time\": \"{{booking_start}}\",\n  \"end_time\": \"{{booking_end}}\",\n  \"payment_method\": \"cash\",\n  \"note\": \"POSTMAN_TEST_CREATE_BOOKING\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409\",()=>pm.response.to.have.status(409));",
+                  "pm.test(\"Success flag\",()=>pm.expect(pm.response.json().success).to.eql(false));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "06 - Khách hàng không hợp lệ",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/backend/api/create_booking.php",
+            "header": [
+              {
+                "key": "X-Requested-With",
+                "value": "XMLHttpRequest"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customer_id\": 0,\n  \"court_id\": {{booking_court_id}},\n  \"booking_date\": \"{{booking_date}}\",\n  \"start_time\": \"{{booking_start}}\",\n  \"end_time\": \"{{booking_end}}\",\n  \"payment_method\": \"cash\",\n  \"note\": \"POSTMAN_TEST_CREATE_BOOKING\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\",()=>pm.response.to.have.status(400));",
+                  "pm.test(\"Success flag\",()=>pm.expect(pm.response.json().success).to.eql(false));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "07 - Ngày quá khứ",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/backend/api/create_booking.php",
+            "header": [
+              {
+                "key": "X-Requested-With",
+                "value": "XMLHttpRequest"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customer_id\": {{booking_customer_id}},\n  \"court_id\": {{booking_court_id}},\n  \"booking_date\": \"2020-01-01\",\n  \"start_time\": \"{{booking_start}}\",\n  \"end_time\": \"{{booking_end}}\",\n  \"payment_method\": \"cash\",\n  \"note\": \"POSTMAN_TEST_CREATE_BOOKING\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\",()=>pm.response.to.have.status(400));",
+                  "pm.test(\"Success flag\",()=>pm.expect(pm.response.json().success).to.eql(false));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "08 - Không nhận tổng tiền client",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/backend/api/create_booking.php",
+            "header": [
+              {
+                "key": "X-Requested-With",
+                "value": "XMLHttpRequest"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customer_id\": {{booking_customer_id}},\n  \"court_id\": {{booking_court_id}},\n  \"booking_date\": \"{{booking_date}}\",\n  \"start_time\": \"{{booking_start}}\",\n  \"end_time\": \"{{booking_end}}\",\n  \"total_amount\": \"1.00\", \"payment_method\": \"cash\",\n  \"note\": \"POSTMAN_TEST_CREATE_BOOKING\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\",()=>pm.response.to.have.status(400));",
+                  "pm.test(\"Success flag\",()=>pm.expect(pm.response.json().success).to.eql(false));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "09 - Sai method",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/backend/api/create_booking.php",
+            "header": [
+              {
+                "key": "X-Requested-With",
+                "value": "XMLHttpRequest"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 405\",()=>pm.response.to.have.status(405));",
+                  "pm.test(\"Success flag\",()=>pm.expect(pm.response.json().success).to.eql(false));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "10 - Thiếu header CSRF",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/backend/api/create_booking.php",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customer_id\": {{booking_customer_id}},\n  \"court_id\": {{booking_court_id}},\n  \"booking_date\": \"{{booking_date}}\",\n  \"start_time\": \"{{booking_start}}\",\n  \"end_time\": \"{{booking_end}}\",\n  \"payment_method\": \"cash\",\n  \"note\": \"POSTMAN_TEST_CREATE_BOOKING\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\",()=>pm.response.to.have.status(403));",
+                  "pm.test(\"Success flag\",()=>pm.expect(pm.response.json().success).to.eql(false));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "27 - Sửa, xóa đặt sân Admin (tạo và dọn một đơn thử riêng)",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if(pm.collectionVariables.get(\"run_booking_edit_tests\")!==\"true\")pm.execution.skipRequest();"
+            ]
+          }
+        }
+      ],
+      "item": [
+        {
+          "name": "01 - Đăng nhập Admin thử",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/backend/api/login.php",
+            "header": [
+              {
+                "key": "X-Requested-With",
+                "value": "XMLHttpRequest"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\":\"{{booking_admin_email}}\",\"password\":\"{{booking_admin_password}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+                  "pm.test(\"Success flag\",()=>pm.expect(pm.response.json().success).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "02 - Lấy lựa chọn sân/khách hàng",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/backend/api/get_booking_form_data.php",
+            "header": [
+              {
+                "key": "X-Requested-With",
+                "value": "XMLHttpRequest"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+                  "pm.test(\"Success flag\",()=>pm.expect(pm.response.json().success).to.eql(true));",
+                  "const d=pm.response.json().data;",
+                  "if(!pm.collectionVariables.get(\"booking_customer_id\") && d.customers.length) pm.collectionVariables.set(\"booking_customer_id\",d.customers[0].id);",
+                  "const c=d.courts.find(c=>c.status===\"active\");if(!pm.collectionVariables.get(\"booking_court_id\") && c)pm.collectionVariables.set(\"booking_court_id\",c.id);",
+                  "if(!pm.collectionVariables.get(\"booking_edit_date\"))pm.collectionVariables.set(\"booking_edit_date\",new Date(Date.now()+(21*24+7)*3600000).toISOString().slice(0,10));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "03 - Tạo đúng một đơn thử",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/backend/api/create_booking.php",
+            "header": [
+              {
+                "key": "X-Requested-With",
+                "value": "XMLHttpRequest"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n \"customer_id\": {{booking_customer_id}}, \"court_id\": {{booking_court_id}},\n \"booking_date\": \"{{booking_edit_date}}\", \"start_time\": \"10:00\", \"end_time\": \"11:00\",\n \"payment_method\": \"cash\", \"note\": \"POSTMAN_EDIT_DELETE_TEST\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\",()=>pm.response.to.have.status(201));",
+                  "pm.test(\"Success flag\",()=>pm.expect(pm.response.json().success).to.eql(true));",
+                  "const b=pm.response.json().data;pm.collectionVariables.set(\"booking_edit_id\",b.id);pm.collectionVariables.set(\"booking_edit_code\",b.booking_code);pm.collectionVariables.set(\"booking_edit_created_at\",b.created_at);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "04 - Xem chi tiết đơn thử",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/backend/api/get_booking_detail.php?id={{booking_edit_id}}",
+            "header": [
+              {
+                "key": "X-Requested-With",
+                "value": "XMLHttpRequest"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+                  "pm.test(\"Success flag\",()=>pm.expect(pm.response.json().success).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "05 - Sửa thành hai giờ",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/backend/api/update_booking.php",
+            "header": [
+              {
+                "key": "X-Requested-With",
+                "value": "XMLHttpRequest"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n \"id\": {{booking_edit_id}},\n \"customer_id\": {{booking_customer_id}}, \"court_id\": {{booking_court_id}},\n \"booking_date\": \"{{booking_edit_date}}\", \"start_time\": \"10:00\", \"end_time\": \"12:00\",\n \"payment_method\": \"cash\", \"note\": \"POSTMAN_EDIT_DELETE_TEST\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+                  "pm.test(\"Success flag\",()=>pm.expect(pm.response.json().success).to.eql(true));",
+                  "const b=pm.response.json().data;pm.test(\"Giữ mã/ngày tạo\",()=>{pm.expect(b.booking_code).to.eql(pm.collectionVariables.get(\"booking_edit_code\"));pm.expect(b.created_at).to.eql(pm.collectionVariables.get(\"booking_edit_created_at\"));});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "06 - Sửa không đổi vẫn thành công",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/backend/api/update_booking.php",
+            "header": [
+              {
+                "key": "X-Requested-With",
+                "value": "XMLHttpRequest"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n \"id\": {{booking_edit_id}},\n \"customer_id\": {{booking_customer_id}}, \"court_id\": {{booking_court_id}},\n \"booking_date\": \"{{booking_edit_date}}\", \"start_time\": \"10:00\", \"end_time\": \"12:00\",\n \"payment_method\": \"cash\", \"note\": \"POSTMAN_EDIT_DELETE_TEST\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+                  "pm.test(\"Success flag\",()=>pm.expect(pm.response.json().success).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "07 - Giờ không hợp lệ",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/backend/api/update_booking.php",
+            "header": [
+              {
+                "key": "X-Requested-With",
+                "value": "XMLHttpRequest"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n \"id\": {{booking_edit_id}},\n \"customer_id\": {{booking_customer_id}}, \"court_id\": {{booking_court_id}},\n \"booking_date\": \"{{booking_edit_date}}\", \"start_time\": \"10:00\", \"end_time\": \"09:00\",\n \"payment_method\": \"cash\", \"note\": \"POSTMAN_EDIT_DELETE_TEST\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\",()=>pm.response.to.have.status(400));",
+                  "pm.test(\"Success flag\",()=>pm.expect(pm.response.json().success).to.eql(false));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "08 - Không nhận tổng tiền client",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/backend/api/update_booking.php",
+            "header": [
+              {
+                "key": "X-Requested-With",
+                "value": "XMLHttpRequest"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n \"id\": {{booking_edit_id}},\n \"customer_id\": {{booking_customer_id}}, \"court_id\": {{booking_court_id}},\n \"booking_date\": \"{{booking_edit_date}}\", \"start_time\": \"10:00\", \"end_time\": \"12:00\",\n \"total_amount\": \"1.00\", \"payment_method\": \"cash\", \"note\": \"POSTMAN_EDIT_DELETE_TEST\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\",()=>pm.response.to.have.status(400));",
+                  "pm.test(\"Success flag\",()=>pm.expect(pm.response.json().success).to.eql(false));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "09 - Thiếu header xóa bị chặn",
+          "request": {
+            "method": "DELETE",
+            "url": "{{base_url}}/backend/api/delete_booking.php?id={{booking_edit_id}}",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\",()=>pm.response.to.have.status(403));",
+                  "pm.test(\"Success flag\",()=>pm.expect(pm.response.json().success).to.eql(false));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "10 - Sai method sửa",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/backend/api/update_booking.php",
+            "header": [
+              {
+                "key": "X-Requested-With",
+                "value": "XMLHttpRequest"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 405\",()=>pm.response.to.have.status(405));",
+                  "pm.test(\"Success flag\",()=>pm.expect(pm.response.json().success).to.eql(false));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "11 - Xóa đúng đơn thử",
+          "request": {
+            "method": "DELETE",
+            "url": "{{base_url}}/backend/api/delete_booking.php?id={{booking_edit_id}}",
+            "header": [
+              {
+                "key": "X-Requested-With",
+                "value": "XMLHttpRequest"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+                  "pm.test(\"Success flag\",()=>pm.expect(pm.response.json().success).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "12 - Xem đơn đã xóa",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/backend/api/get_booking_detail.php?id={{booking_edit_id}}",
+            "header": [
+              {
+                "key": "X-Requested-With",
+                "value": "XMLHttpRequest"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\",()=>pm.response.to.have.status(404));",
+                  "pm.test(\"Success flag\",()=>pm.expect(pm.response.json().success).to.eql(false));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "13 - Xóa lần nữa trả 404",
+          "request": {
+            "method": "DELETE",
+            "url": "{{base_url}}/backend/api/delete_booking.php?id={{booking_edit_id}}",
+            "header": [
+              {
+                "key": "X-Requested-With",
+                "value": "XMLHttpRequest"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\",()=>pm.response.to.have.status(404));",
+                  "pm.test(\"Success flag\",()=>pm.expect(pm.response.json().success).to.eql(false));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "14 - Danh sách không còn đơn thử",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/backend/api/get_bookings.php",
+            "header": [
+              {
+                "key": "X-Requested-With",
+                "value": "XMLHttpRequest"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+                  "pm.test(\"Success flag\",()=>pm.expect(pm.response.json().success).to.eql(true));",
+                  "pm.test(\"Đã dọn đơn thử\",()=>pm.expect(pm.response.json().data.some(b=>String(b.id)===String(pm.collectionVariables.get(\"booking_edit_id\")))).to.eql(false));"
+                ]
+              }
+            }
+          ]
         }
       ]
     }

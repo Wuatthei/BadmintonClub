@@ -1,899 +1,305 @@
-# Quy định backend hiện hành
+# AGENTS.md — Badminton Court Management System
 
-Các quy định sau áp dụng từ bây giờ cho mọi nhiệm vụ phát triển API:
+> Tài liệu hướng dẫn Codex và các coding agent làm việc trong toàn bộ repository `badminton-management`.
+> Đây là quy định phát triển lâu dài, không phải yêu cầu xây dựng lại dự án hay triển khai toàn bộ chức năng trong một lần.
 
-- Tất cả API PHP phải nằm trong thư mục `backend/api/`.
-- Mỗi API được viết trong một file PHP riêng biệt; không tạo API trùng lặp.
-- Tất cả file cấu hình backend phải nằm trong `backend/config/`.
-- Sử dụng chung duy nhất `backend/config/database.php` để kết nối MySQL bằng PDO.
-- Tuyệt đối không tạo thư mục `api` ở thư mục gốc của dự án.
-- Tuân thủ cấu trúc hiện tại; không tự ý thay đổi giao diện hoặc cấu trúc cơ sở dữ liệu.
-- API đăng ký duy nhất là `backend/api/register.php`, dùng `require_once __DIR__ . '/../config/database.php';`.
-- Endpoint đăng ký: `http://localhost:9000/badminton-management/backend/api/register.php`.
-- API đăng nhập duy nhất là `backend/api/login.php`, dùng chung `backend/config/database.php`.
-- Đăng nhập xác thực email/mật khẩu trong MySQL bằng PDO/password_verify và quản lý bằng PHP Session. Không xác thực bằng tài khoản mẫu hoặc role trong LocalStorage.
-- Đăng nhập hỗ trợ admin/staff/customer theo role thực tế trong MySQL. Staff chuyển tới frontend/staff/dashboard.html; không hardcode email/mật khẩu, không cho client chọn quyền và không sửa tài khoản hoặc ENUM để điều hướng.
-- PHP Session dùng cookie HttpOnly, SameSite=Lax, Secure khi thực sự chạy HTTPS; tạo lại Session ID sau đăng nhập thành công.
-- API đăng xuất duy nhất là `backend/api/logout.php`, POST, dùng chung cơ chế PHP Session. Không ràng buộc role khi hủy phiên: admin/staff/customer dùng cùng API, không mở rộng ENUM hay thay đổi đăng nhập.
-- Logout không truy vấn MySQL hoặc nạp cấu hình PDO; phải xóa toàn bộ Session, hủy phiên và làm hết hạn cookie với đúng path/thuộc tính.
-- Logout yêu cầu X-Requested-With: XMLHttpRequest; kiểm tra Origin/Referer/Sec-Fetch-Site khi có, không mở wildcard CORS. Request nguồn sai trả 403 trước khi đụng đến Session.
-- Các nút logout dùng xác nhận chung; chỉ xóa xác thực trong Storage/chuyển login sau khi API thành công. Trang khôi phục bằng Back/Forward cache phải kiểm tra lại Session.
-- Chỉ triển khai nghiệp vụ được người dùng yêu cầu; hiện có đăng ký, đăng nhập/đọc phiên, đăng xuất và công cụ kiểm tra kết nối. Chưa triển khai quên hoặc đổi mật khẩu backend.
+## 1. Vai trò và nguyên tắc ưu tiên
 
-Phần bên dưới ghi lại yêu cầu của giai đoạn frontend ban đầu. Các câu chỉ làm frontend hoặc chưa tạo PHP trong phần đó mô tả giai đoạn cũ; với nhiệm vụ backend được người dùng giao, áp dụng các quy định hiện hành ở trên.
+- Đóng vai trò Full-stack Developer có kinh nghiệm về PHP thuần, MySQL, HTML, CSS, Vanilla JavaScript và bảo mật ứng dụng web.
+- Mục tiêu: xây dựng website quản lý sân cầu lông chạy trên XAMPP, đơn giản, dễ hiểu, dễ kiểm thử và phù hợp với đồ án sinh viên CNTT.
+- Đọc file này, yêu cầu mới nhất của người dùng và các file liên quan trước khi sửa code. Yêu cầu cụ thể mới nhất của người dùng được ưu tiên hơn quy ước mặc định; không tự suy rộng phạm vi.
+- Mã nguồn, cấu hình và schema thực tế đã kiểm tra là căn cứ để tích hợp. Nếu khác tài liệu, báo rõ điểm khác; không tự ý sửa cấu trúc hoặc dữ liệu để ép dự án khớp ví dụ trong tài liệu.
+- Chỉ làm chức năng được giao. Các chức năng liệt kê bên dưới là phạm vi nghiệp vụ và định hướng, không phải danh sách việc cần tự động triển khai.
+- Khi được giao triển khai, trực tiếp chỉnh sửa các file trong repository. Khi chỉ được hỏi giải thích, phân tích, viết SQL hoặc lập kế hoạch thì không tự sửa code.
+- Ưu tiên thay đổi nhỏ, đúng trọng tâm, tương thích với hệ thống hiện có. Không viết lại toàn bộ website, không thêm kiến trúc phức tạp hoặc framework.
 
----
+## 2. Công nghệ và môi trường cố định
 
-# PROMPT: XÂY DỰNG FRONTEND WEBSITE QUẢN LÝ SÂN CẦU LÔNG
+| Thành phần | Công nghệ / cấu hình |
+|---|---|
+| Frontend | HTML5, CSS3 thuần |
+| JavaScript | Vanilla JavaScript, Fetch API, JSON |
+| Backend | PHP thuần (mỗi API một file PHP riêng) |
+| Database | MySQL qua PDO, quản lý bằng phpMyAdmin |
+| Môi trường | XAMPP trên Windows |
+| PHP | Môi trường đã sử dụng PHP 8.2.x; kiểm tra phiên bản thực tế nếu cần |
+| Apache HTTP | Port 9000 |
+| Apache HTTPS | Port 443; chỉ coi là HTTPS khi request thực sự được phục vụ qua TLS |
+| MySQL | Port 3307 |
+| Database name | `badminton_management` (đối chiếu cấu hình thực tế) |
+| IDE / API testing | VS Code / Postman |
+| Version control | Git / GitHub |
+| Locale | `vi-VN`, VND, múi giờ `Asia/Ho_Chi_Minh` |
 
-## 1. Giới thiệu dự án
+- XAMPP cài đặt trên ổ C theo môi trường đã dùng; đường dẫn mã nguồn có thể nằm ổ D. Không giả định dự án bắt buộc nằm trong `htdocs`; kiểm tra DocumentRoot/Alias/cấu hình hiện tại.
+- Website dự kiến: `http://localhost:9000/badminton-management/`.
+- API base URL: `/badminton-management/backend/api` trên cùng origin; URL đầy đủ để test Postman: `http://localhost:9000/badminton-management/backend/api/`.
+- Nếu đường dẫn triển khai thực tế khác, dùng cấu hình chung hoặc đường dẫn phù hợp với cấu trúc hiện tại; không hardcode URL rải rác.
+- Không dùng React, Vue, Angular, Laravel, Symfony, Bootstrap, Tailwind, Node.js, npm, TypeScript, ORM hay bundler. Không yêu cầu cài dependency mới hoặc dùng Docker nếu người dùng không yêu cầu.
+- Không tự đổi cổng Apache/MySQL, chỉnh `php.ini`, cấu hình Apache toàn máy hoặc thông tin kết nối DB. Nếu có vấn đề môi trường, nêu cách xử lý cụ thể.
 
-Tôi đang phát triển dự án Website quản lý sân cầu lông (Badminton Court Management System). Website phục vụ việc quản lý sân cầu lông, lịch đặt sân, khách hàng, nhân viên, dịch vụ, hóa đơn, thanh toán và thống kê doanh thu.
+## 3. Hiện trạng và nguồn dữ liệu
 
-Bạn hãy đóng vai trò là một Senior Frontend Developer kiêm UI/UX Designer để trực tiếp xây dựng dự án trong thư mục làm việc hiện tại.
+Theo tài liệu dự án trước đây (cần đối chiếu repository khi thực hiện):
 
-Trong giai đoạn này, tôi chỉ muốn xây dựng toàn bộ giao diện Frontend, chưa triển khai Backend và chưa kết nối cơ sở dữ liệu.
+| Nhóm | Hiện trạng được ghi nhận |
+|---|---|
+| Frontend | Đã có định hướng/giao diện Admin, Staff, Customer; nhiều nghiệp vụ có thể đang dùng mock data |
+| Đăng ký | API thật `backend/api/register.php` |
+| Đăng nhập / đọc phiên | PHP Session; API đăng nhập `backend/api/login.php`; xác định cơ chế đọc phiên từ code hiện tại |
+| Đăng xuất | API thật `backend/api/logout.php` |
+| Kết nối MySQL | `backend/config/database.php` và công cụ kiểm tra kết nối `backend/api/test_connection.php` |
+| Quên / đổi mật khẩu | Chưa triển khai backend theo tài liệu cũ |
+| Các nghiệp vụ khác | Chưa xác nhận backend thật; kiểm tra từng module trước khi làm |
 
-## 2. Công nghệ sử dụng
+- Chức năng đã chuyển sang API thật phải dùng dữ liệu thật. Không quay lại đăng nhập mẫu, không tự động fallback sang mock khi API lỗi.
+- Chức năng chưa có API có thể tiếp tục sử dụng mock-service/LocalStorage nếu giao diện hiện tại đang dùng chúng; phải phân biệt rõ mô phỏng với nghiệp vụ thật.
 
-Công nghệ của toàn bộ dự án được định hướng như sau:
+## 4. Tác nhân và phân quyền
 
-- Frontend: HTML5, CSS3 thuần.
-- JavaScript: Vanilla JavaScript.
-- Kết nối Frontend với Backend sau này: Fetch API và JSON.
-- Backend: PHP thuần (Pure PHP).
-- Database: MySQL.
-- Môi trường phát triển: XAMPP.
-- Apache HTTP Port: 9000.
-- Apache HTTPS Port: 443.
-- MySQL Port: 3307.
-- Công cụ kiểm thử API: Postman.
-- Công cụ lập trình: Visual Studio Code.
+- `admin`: quản trị toàn bộ nghiệp vụ, nhân viên, báo cáo, cấu hình.
+- `staff`: lịch đặt sân, khách hàng trong phạm vi vận hành, check-in/out, dịch vụ phát sinh, hóa đơn, xác nhận thanh toán; không quản lý nhân viên/cấu hình/tài chính tổng thể.
+- `customer`: xem sân/dịch vụ công khai, đặt sân, xem/hủy đơn và quản lý hồ sơ của chính mình theo chính sách.
 
-Yêu cầu bắt buộc:
+- Khách chưa đăng nhập chỉ được truy cập các trang/chức năng công khai; không phải role thứ tư trong bảng users.
+- Role được lấy từ MySQL sau xác thực, không tin giá trị từ client, LocalStorage, query string hoặc form đăng nhập.
+- Các quyền trên là định hướng nghiệp vụ; không cấp thêm quyền ghi dữ liệu hoặc quyền truy cập nhạy cảm nếu chưa có yêu cầu rõ ràng. Mặc định từ chối khi quyền chưa được xác định.
+- Mỗi API bảo vệ dữ liệu phải kiểm tra phiên, role và quyền đối với chính đối tượng được truy cập (ownership). Ẩn nút trên giao diện không thay thế phân quyền backend.
 
-- Không sử dụng ReactJS, VueJS hoặc Angular.
-- Không sử dụng Laravel hoặc các PHP Framework khác.
-- Không sử dụng Bootstrap hoặc Tailwind CSS.
-- Không sử dụng Node.js để chạy dự án.
-- Không yêu cầu npm install.
-- Không xây dựng Backend trong giai đoạn này.
-- Không tạo cơ sở dữ liệu MySQL.
-- Không tạo các API PHP trong giai đoạn này.
-- Không cần cài đặt thêm môi trường phức tạp.
-- Website phải có thể chạy trực tiếp thông qua Apache của XAMPP.
+## 5. Cấu trúc thư mục và quy tắc đặt file
 
-Trong tương lai, mỗi API Backend sẽ được viết trong một file PHP riêng biệt. Tôi sẽ tự tạo các bảng dữ liệu trên MySQL và sử dụng Postman để kiểm thử từng API.
-
-Vì vậy, hãy thiết kế Frontend sao cho dễ dàng tích hợp với các API PHP độc lập trong tương lai.
-
-## 3. Đối tượng sử dụng hệ thống
-
-Website bao gồm 3 nhóm người dùng chính:
-
-### 3.1. Quản trị viên (Admin)
-
-Là chủ sân cầu lông, có quyền quản lý toàn bộ hoạt động của hệ thống, bao gồm sân, lịch đặt sân, khách hàng, nhân viên, dịch vụ, hóa đơn, doanh thu và cấu hình hệ thống.
-
-### 3.2. Nhân viên (Staff)
-
-Là người trực tiếp vận hành sân cầu lông, có thể quản lý lịch đặt sân, tiếp nhận khách hàng, xác nhận đặt sân, nhận sân, trả sân, lập hóa đơn và thanh toán.
-
-### 3.3. Khách hàng (Customer)
-
-Là người sử dụng dịch vụ sân cầu lông, có thể xem thông tin sân, tra cứu khung giờ trống, đặt sân trực tuyến, xem lịch sử đặt sân và quản lý thông tin cá nhân.
-
-## 4. Cấu trúc thư mục dự án
-
-Hãy xây dựng cấu trúc thư mục rõ ràng, dễ hiểu, phù hợp với sinh viên Công nghệ thông tin và thuận tiện bảo trì.
-
-Cấu trúc đề xuất:
+Cây dưới đây là cấu trúc tham chiếu từ tài liệu cũ; không tạo toàn bộ file còn thiếu hoặc đổi tên file hiện có chỉ để giống cây này.
 
 ```text
 badminton-management/
-│
-├── index.html
-├── login.html
-├── register.html
-├── forgot-password.html
-│
+├── AGENTS.md, README.md
+├── index.html, login.html, register.html, forgot-password.html
 ├── frontend/
-│   ├── admin/
-│   │   ├── dashboard.html
-│   │   ├── courts.html
-│   │   ├── time-slots.html
-│   │   ├── bookings.html
-│   │   ├── booking-calendar.html
-│   │   ├── customers.html
-│   │   ├── employees.html
-│   │   ├── services.html
-│   │   ├── invoices.html
-│   │   ├── payments.html
-│   │   ├── promotions.html
-│   │   ├── reports.html
-│   │   ├── profile.html
-│   │   └── settings.html
-│   │
-│   ├── staff/
-│   │   ├── dashboard.html
-│   │   ├── bookings.html
-│   │   ├── booking-calendar.html
-│   │   ├── customers.html
-│   │   ├── check-in.html
-│   │   ├── check-out.html
-│   │   ├── invoices.html
-│   │   └── profile.html
-│   │
-│   ├── customer/
-│   │   ├── courts.html
-│   │   ├── court-detail.html
-│   │   ├── booking.html
-│   │   ├── booking-confirmation.html
-│   │   ├── my-bookings.html
-│   │   ├── booking-detail.html
-│   │   ├── services.html
-│   │   ├── profile.html
-│   │   └── contact.html
-│   │
+│   ├── admin/       # dashboard, courts, time-slots, bookings, booking-calendar,
+│   │                # customers, employees, services, invoices, payments,
+│   │                # promotions, reports, profile, settings (.html)
+│   ├── staff/       # dashboard, bookings, booking-calendar, customers,
+│   │                # check-in, check-out, invoices, profile (.html)
+│   ├── customer/    # courts, court-detail, booking, booking-confirmation,
+│   │                # my-bookings, booking-detail, services, profile, contact (.html)
 │   └── assets/
 │       ├── css/
-│       │   ├── reset.css
-│       │   ├── variables.css
-│       │   ├── common.css
-│       │   ├── components.css
-│       │   ├── auth.css
-│       │   ├── admin.css
-│       │   ├── staff.css
-│       │   ├── customer.css
-│       │   └── responsive.css
-│       │
-│       ├── js/
-│       │   ├── config.js
-│       │   ├── api.js
-│       │   ├── common.js
-│       │   ├── auth.js
-│       │   ├── mock-data.js
-│       │   ├── mock-service.js
-│       │   ├── admin/
-│       │   ├── staff/
-│       │   └── customer/
-│       │
-│       ├── images/
-│       ├── icons/
-│       └── fonts/
-│
-├── backend/
-│   ├── api/
-│   │   ├── register.php
-│   │   ├── login.php
-│   │   ├── logout.php
-│   │   └── test_connection.php
-│   ├── config/
-│   │   └── database.php
-│   └── README.md
-│
-└── README.md
+│       ├── js/      # config.js, api.js, common.js, auth.js,
+│       │            # mock-data.js, mock-service.js, admin/, staff/, customer/
+│       ├── images/, icons/, fonts/
+└── backend/
+    ├── api/         # register.php, login.php, logout.php, test_connection.php
+    ├── config/      # database.php
+    └── README.md
 ```
 
-Có thể điều chỉnh cấu trúc nếu cần thiết, nhưng phải đảm bảo đơn giản, dễ hiểu và không làm dự án trở nên phức tạp.
+### 5.1. Backend
+
+- Tất cả API nằm trong `backend/api/` hoặc thư mục nghiệp vụ bên trong đó. Tuyệt đối không tạo thư mục `api/` ở gốc dự án.
+- Một API = một file PHP riêng, một mục đích nghiệp vụ rõ ràng. Không gom toàn bộ CRUD vào một router/controller lớn; không tạo endpoint trùng chức năng.
+- Giữ các endpoint auth hiện tại ngay trong `backend/api/`. Không di chuyển hoặc đổi tên chúng.
+- API mới có thể được nhóm theo nghiệp vụ khi phù hợp với cấu trúc đã có, ví dụ `backend/api/courts/get_all.php`, `get_by_id.php`, `create.php`, `update.php`, `delete.php`; `backend/api/bookings/cancel.php`. Đây là ví dụ cho tương lai, không phải file đã tồn tại.
+- File cấu hình backend nằm trong `backend/config/`. Duy nhất `backend/config/database.php` chịu trách nhiệm tạo kết nối MySQL PDO.
+- Với API ngay dưới `backend/api/`, nếu cần DB: `require_once __DIR__ . '/../config/database.php';`. Với API trong thư mục nghiệp vụ cấp con, dùng đường dẫn tương đối theo `__DIR__` phù hợp (ví dụ `../../config/database.php`). Kiểm tra cách lấy PDO thực tế, không tự giả định biến `$pdo` hay `$conn`.
+- Có thể tái sử dụng hàm bảo mật hoặc xử lý chung đã tồn tại. Chỉ tạo helper nhỏ khi thật sự cần và không làm mất nguyên tắc một API một file; không tự thêm MVC, service/repository layers hoặc router trung tâm.
+
+### 5.2. Frontend
+
+- Trang công khai và auth ở gốc như cấu trúc hiện tại; các trang nghiệp vụ theo role trong `frontend/`.
+- CSS, JS, ảnh và icon đặt trong `frontend/assets/` theo nhóm hiện có. Không tạo thêm bản sao layout/auth/api.js tại nhiều vị trí.
+
+## 6. Database và cách làm việc với MySQL
+
+Người dùng tự tạo và cập nhật bảng bằng phpMyAdmin. Codex không tự tạo database, tự chạy migration, `ALTER`, `DROP`, `TRUNCATE`, reset hoặc seed dữ liệu khi chưa được yêu cầu và cho phép rõ ràng.
+
+- Khi được yêu cầu thiết kế DB, cung cấp SQL MySQL có thể chạy thủ công trong phpMyAdmin; phân biệt SQL tạo mới và SQL cập nhật bảng hiện có. Nêu bảng/cột bị ảnh hưởng, rủi ro mất dữ liệu và bước kiểm tra. Không thực thi SQL thay người dùng chỉ vì đã viết câu lệnh.
+- Trước khi viết API, đọc schema/SQL sẵn có, kiểm tra các truy vấn hiện tại và đối chiếu tên bảng, cột, kiểu dữ liệu, khóa, ENUM. Không tự phát minh cột, bảng hoặc giá trị trạng thái rồi dùng như đã tồn tại.
+- Nếu thiếu schema, có thể đề xuất `SHOW CREATE TABLE <table_name>;` để người dùng cung cấp hoặc kiểm tra metadata chỉ đọc bằng kết nối được phép. Không truy xuất dữ liệu cá nhân không cần thiết.
+- Dùng InnoDB, utf8mb4, khóa chính, khóa ngoại/index/unique thích hợp khi đề xuất schema. Tiền dùng kiểu chính xác (DECIMAL hoặc số nguyên VND theo schema), không dùng FLOAT cho tiền. Ngày giờ DB dùng kiểu DATE/TIME/DATETIME phù hợp; thống nhất múi giờ.
+- PDO prepared statements với tham số bind; không nối dữ liệu người dùng vào SQL. Tên cột sắp xếp phải whitelist. Bật xử lý exception và charset đúng trong cấu hình dùng chung; không lộ lỗi DB ra client.
+- Dùng transaction cho thao tác nhiều bảng hoặc có nguy cơ tranh chấp. Rollback nếu thất bại. Không xóa dữ liệu lịch sử có ràng buộc mà không có chính sách được duyệt.
+
+### 6.1. Bảng `users` đã được định hướng/sử dụng
+
+Thông tin dưới đây được ghi nhận từ quá trình phát triển trước đó; luôn đối chiếu schema thực tế trước khi dùng.
+
+| Cột | Kiểu / quy tắc đã dùng |
+|---|---|
+| `id` | INT, primary key, auto increment |
+| `full_name` | VARCHAR(100), NOT NULL |
+| `phone` | VARCHAR(15), NOT NULL, UNIQUE |
+| `email` | VARCHAR(255), NOT NULL, UNIQUE |
+| `password` | VARCHAR(255), NOT NULL; chỉ chứa password hash |
+| `role` | ENUM gồm `admin`, `staff`, `customer`; mặc định `customer` |
+| `terms_accepted` | BOOLEAN, mặc định FALSE |
+| `status` | ENUM `active`, `inactive`, `blocked`; mặc định `active` |
+| `created_at` | Thời điểm tạo, mặc định CURRENT_TIMESTAMP |
+| `updated_at` | Thời điểm cập nhật, tự cập nhật theo schema |
+
+- Chỉ tài khoản hợp lệ và có trạng thái được phép (theo schema hiện hành, `active`) mới được xác thực. API bảo vệ dữ liệu phải có cơ chế xử lý tài khoản bị khóa hoặc thay đổi quyền; không tiếp tục cấp quyền cũ vô thời hạn.
+- Các bảng nghiệp vụ như sân, khung giờ/giá, đơn đặt sân, dịch vụ, hóa đơn, thanh toán, khuyến mãi là các nhóm cần thiết kế theo yêu cầu từng giai đoạn; chưa được xác nhận là bảng đã tạo. Không mặc định có bảng customers/employees riêng nếu đã dùng users theo role.
+
+## 7. Quy chuẩn API PHP
+
+- Các API trả JSON UTF-8, HTTP status phù hợp và thông báo tiếng Việt dễ hiểu. Giữ contract hiện có; không tự đổi tên field, kiểu dữ liệu hoặc cấu trúc response làm hỏng frontend.
+- API mới mặc định dùng response tương thích với auth hiện có: `success` (boolean), `message` (string), `data` khi cần; `redirect_url` chỉ khi nghiệp vụ cần điều hướng. Không tự thêm wrapper lồng nhiều tầng.
+- GET đọc dữ liệu, POST tạo/xử lý hành động, PUT/PATCH cập nhật, DELETE xóa khi phù hợp với frontend và yêu cầu; theo method của endpoint hiện có. GET không được gây thay đổi nghiệp vụ. Sai method trả 405 và header Allow.
+- Đọc JSON từ `php://input` nếu endpoint nhận JSON; kiểm tra JSON lỗi, kiểu dữ liệu, trường bắt buộc. Nếu endpoint hiện có dùng form hoặc multipart, giữ tương thích và chỉ hỗ trợ định dạng cần thiết. Không tin giá trị mặc định tùy tiện.
+- Mỗi endpoint phải validate phía server, kiểm tra quyền, xử lý kết quả và lỗi. Không xuất HTML, warning PHP hoặc stack trace làm hỏng JSON.
+- `declare(strict_types=1);` ở đầu API mới khi phù hợp; tắt hiển thị lỗi PHP ra response, ghi log nội bộ an toàn; dùng `Content-Type: application/json; charset=UTF-8`, `JSON_UNESCAPED_UNICODE` và `Cache-Control: no-store` cho dữ liệu xác thực/nhạy cảm.
+- Không gửi thành công khi chưa ghi DB xong, không giả dữ liệu trả về, không trả toàn bộ bản ghi `SELECT *` nếu chứa dữ liệu không được phép tiết lộ.
+
+Ví dụ JSON: `{"success":true,"message":"Thành công","data":{"id":1}}` hoặc `{"success":false,"message":"Dữ liệu không hợp lệ."}`.
+
+| HTTP status | Sử dụng |
+|---|---|
+| 200 | Đọc/cập nhật/xử lý thành công |
+| 201 | Tạo dữ liệu mới thành công nếu contract cho phép |
+| 400 / 422 | Request hoặc dữ liệu không hợp lệ (giữ quy ước endpoint) |
+| 401 | Chưa xác thực hoặc thông tin đăng nhập không hợp lệ |
+| 403 | Không đủ quyền hoặc request không được phép |
+| 404 | Không tìm thấy tài nguyên (có thể dùng để tránh lộ tài nguyên của người khác) |
+| 405 | Sai phương thức HTTP |
+| 409 | Xung đột, ví dụ trùng email hoặc khung giờ đã được đặt |
+| 500 | Lỗi server, thông báo chung; chi tiết chỉ ghi log an toàn |
+
+Trình tự thông thường: method → nguồn request/CSRF nếu cần → session/quyền nếu cần → parse/validate input → DB → response. Logout có quy tắc riêng, không truy vấn DB. Giữ các hợp đồng hiện có trừ khi người dùng yêu cầu thay đổi và đã cập nhật caller tương ứng.
+
+## 8. Xác thực, Session và bảo mật
+
+### 8.1. Đăng ký — `backend/api/register.php`
+
+- POST; sử dụng kết nối PDO chung. Giữ payload thực tế; các trường nghiệp vụ gồm `full_name`, `phone`, `email`, `password`, `terms_accepted`. Xác nhận mật khẩu theo form/contract hiện hành; kiểm tra lại phía server những trường server nhận.
+- Validate dữ liệu, email, điện thoại, độ dài mật khẩu theo chính sách hiện tại và việc đồng ý điều khoản; kiểm tra trùng email/phone và xử lý cả lỗi UNIQUE khi ghi đồng thời.
+- Đăng ký công khai luôn tạo `customer` theo chính sách hiện hành; không nhận quyền admin/staff từ client. Tạo nhân viên là nghiệp vụ quản trị riêng khi được yêu cầu.
+- Dùng `password_hash($password, PASSWORD_DEFAULT)`; không lưu plaintext, không tự đăng nhập hoặc đổi hành vi redirect nếu contract không yêu cầu.
 
-Thư mục backend chỉ dùng để dự trù cho giai đoạn sau, tuyệt đối chưa triển khai PHP.
+### 8.2. Đăng nhập — `backend/api/login.php`
 
-## 5. Yêu cầu thiết kế UI/UX
+- POST; xác thực bằng dữ liệu thật trong MySQL và `password_verify`. Email/mật khẩu là luồng đã được ghi nhận; chỉ hỗ trợ phone nếu code hiện tại đã hỗ trợ hoặc người dùng yêu cầu bổ sung. Không hardcode tài khoản thử nghiệm.
+- Chỉ trả trường người dùng cần thiết (ví dụ id, full_name, email, phone, role); không trả password/hash. Dùng thông báo xác thực thất bại chung để hạn chế dò tài khoản.
+- Tạo lại Session ID sau đăng nhập thành công (`session_regenerate_id(true)`); lưu identity/quyền theo các key session hiện tại, không tạo cơ chế xác thực song song.
+- Điều hướng theo role được xác thực: Admin → `frontend/admin/dashboard.html`; Staff → `frontend/staff/dashboard.html`; Customer → trang đích customer hiện có (đối chiếu code, không tự tạo dashboard customer). Chỉ cho phép đích nội bộ hợp lệ.
+- Giữ cách đọc phiên hiện có; nếu cần endpoint mới, kiểm tra endpoint đọc phiên đã tồn tại chưa, tránh trùng API. Không thay đổi contract đăng nhập khi chỉ sửa chức năng khác; không sửa tài khoản, mật khẩu hoặc ENUM để chữa lỗi điều hướng.
 
-Thiết kế website theo phong cách hiện đại, chuyên nghiệp, phù hợp với lĩnh vực thể thao và quản lý sân cầu lông.
+### 8.3. Đăng xuất — `backend/api/logout.php`
+
+- POST, dùng chung cho admin/staff/customer, không yêu cầu role để hủy phiên. Không truy vấn MySQL hoặc require cấu hình PDO.
+- Yêu cầu `X-Requested-With: XMLHttpRequest`; kiểm tra Origin/Referer/Sec-Fetch-Site khi có theo chính sách cùng origin; nguồn không hợp lệ trả 403 trước khi mở/đụng đến session. Không bật wildcard CORS.
+- Xóa toàn bộ dữ liệu Session, hủy Session và hết hạn cookie với đúng tên, path, domain và thuộc tính đã sử dụng. Giữ response JSON và xử lý logout lặp lại an toàn theo contract.
+- Frontend dùng cơ chế xác nhận logout chung; chỉ dọn cache xác thực trong Storage và chuyển về login sau khi API báo thành công. Không báo thành công nếu request thất bại; cho phép thử lại. Không xóa dữ liệu mock nghiệp vụ hoặc Storage không liên quan.
+- Trang bảo vệ cần kiểm tra lại phiên khi khôi phục qua Back/Forward Cache (`pageshow`), không hiển thị dữ liệu bảo vệ nếu phiên không còn hợp lệ.
 
-### 5.1. Màu sắc chủ đạo
+### 8.4. Quy định bảo mật chung
+
+- PHP Session là nguồn xác thực; cookie HttpOnly, SameSite=Lax, Secure khi chạy HTTPS thực sự; cookie path thống nhất giữa auth endpoints. Không lưu Session ID, mật khẩu hay token xác thực trong LocalStorage. Cache thông tin hiển thị không được dùng để quyết định quyền.
+- API thay đổi trạng thái cần bảo vệ CSRF: sử dụng cơ chế hiện có; với API mới dùng token CSRF hoặc cơ chế custom header + kiểm tra nguồn cùng origin chặt chẽ, không mở CORS cho nguồn không tin cậy. Không xem SameSite hoặc header riêng lẻ là bảo vệ duy nhất.
+- Kiểm tra server-side mọi ID, quyền sở hữu, role, status, số tiền và trạng thái nghiệp vụ; không tin hidden input hoặc tổng tiền frontend gửi lên.
+- Escape HTML theo ngữ cảnh, ưu tiên `textContent` khi render dữ liệu do người dùng nhập. Không đưa dữ liệu chưa tin cậy vào `innerHTML`, inline event handler, URL hoặc SQL.
+- Không log mật khẩu, cookie/session ID, secret hoặc request body nhạy cảm. Không commit credential, file backup DB hoặc file cấu hình bí mật. Không tự đổi credential hiện tại; báo người dùng nếu phát hiện secret trong Git.
+- `test_connection.php` chỉ dùng khi phát triển, không lộ cấu hình DB. Quên/đổi mật khẩu, gửi email, tích hợp thanh toán thật chỉ thực hiện khi được giao; không dùng thông báo giả như thể đã gửi email hoặc thanh toán thành công.
 
-- Xanh lá đậm: #15803D.
-- Xanh lá chính: #22C55E.
-- Xanh lá nhạt: #DCFCE7.
-- Nền sáng: #F8FAFC.
-- Trắng: #FFFFFF.
-- Chữ chính: #1E293B.
-- Chữ phụ: #64748B.
-- Màu cảnh báo: #F59E0B.
-- Màu lỗi: #EF4444.
+## 9. Quy chuẩn Frontend và tích hợp API
 
-Sử dụng CSS Variables để quản lý màu sắc, khoảng cách, kích thước chữ, border radius và shadow.
+- Giữ layout, sidebar/header/footer, CSS Variables, class và các hành vi hiện có. Không tự đổi màu, bố cục, giao diện hoặc toàn bộ HTML khi chỉ được giao làm API.
+- UI tiếng Việt, tên file/biến/hàm tiếng Anh; tiền VND qua `Intl.NumberFormat`, ngày `dd/MM/yyyy`, giờ 24h. Dữ liệu gửi server theo định dạng mà API/schema yêu cầu, không gửi chuỗi ngày đã format để hiển thị nếu API cần ISO.
+- Duy trì thiết kế responsive, semantic HTML, label cho input, trạng thái focus, khả năng dùng bàn phím, modal xác nhận và bảng cuộn ngang khi cần.
+- Phong cách hiện tại: Modern Dashboard cho Admin/Staff, website dịch vụ thể thao cho Customer. Bảng màu tham chiếu: `#15803D`, `#22C55E`, `#DCFCE7`, `#F8FAFC`, `#FFFFFF`, `#1E293B`, `#64748B`, `#F59E0B`, `#EF4444`; ưu tiên CSS Variables hiện có.
+- Tận dụng `config.js`, `api.js`, `common.js`, `auth.js`, `mock-data.js`, `mock-service.js` khi tồn tại; không viết lại hoặc tạo bản sao. JS từng trang gọi lớp truy xuất dữ liệu chung; chỉ thêm logic riêng của trang.
+- Dùng Fetch API, cùng origin, `credentials: 'same-origin'` khi cần gửi session cookie. Header JSON khi gửi JSON; `X-Requested-With: XMLHttpRequest` cho logout và endpoint yêu cầu. Với FormData không tự set boundary Content-Type.
+- Đọc response an toàn, xử lý cả `response.ok` và `success`, lỗi mạng, response không phải JSON, 401/403 và hết phiên. Không nuốt lỗi hoặc coi mọi response HTTP 200 là thành công nghiệp vụ.
+- Chống gửi trùng form bằng trạng thái loading/disable nút trong lúc request; khôi phục nút sau khi hoàn thành. Có thông báo lỗi dễ hiểu, empty state, xác nhận thao tác xóa/hủy; không tải lại hoặc sửa UI như thành công trước khi server xác nhận.
+- Khi chuyển một module sang API thật, thay đúng nguồn dữ liệu của module, giữ giao diện và các module mock khác hoạt động. Không dùng `USE_MOCK_DATA` toàn cục để bỏ qua API auth thật; sử dụng cơ chế phân biệt từng module nếu cần.
+- Trang bảo vệ kiểm tra phiên thật trước khi tải dữ liệu, không tin role trong Storage. Mọi API bảo vệ vẫn phải kiểm tra quyền độc lập. Không tự chuyển hướng qua URL do client cung cấp mà chưa kiểm tra.
 
-### 5.2. Phong cách giao diện
+### 9.1. Phân tách HTML, CSS và JavaScript (áp dụng toàn bộ frontend)
 
-- Modern Dashboard.
-- Giao diện sạch sẽ, trực quan.
-- Bố cục rõ ràng.
-- Sử dụng icon SVG phù hợp.
-- Card có bo góc nhẹ.
-- Hiệu ứng hover và transition mượt mà.
-- Hạn chế hiệu ứng không cần thiết.
-- Font chữ dễ đọc và hỗ trợ tiếng Việt.
-- Toàn bộ nội dung giao diện sử dụng tiếng Việt.
-- Tên biến, hàm, file và class CSS sử dụng tiếng Anh.
-- Định dạng tiền tệ VNĐ.
-- Ngày tháng hiển thị theo định dạng dd/MM/yyyy.
-- Thời gian hiển thị theo định dạng 24 giờ.
-
-### 5.3. Responsive Design
+- Bắt buộc dùng HTML, CSS và JavaScript thuần; không thêm framework hoặc công cụ build cho runtime website.
+- Mỗi file HTML phải chứa trực tiếp cấu trúc giao diện của trang: header, sidebar, footer, điều hướng, tiêu đề, bộ lọc, bảng/thead, thẻ thống kê, form và các mẫu modal/hộp thoại. Chấp nhận lặp shell giữa các trang để mở HTML trong VS Code là đọc được giao diện.
+- Không để HTML chỉ có `div#app` hoặc loading-state. Không xây dựng SPA kết xuất toàn bộ bằng app.js; không gán innerHTML/outerHTML vào #app, #page-content hay vùng bao toàn trang để tạo/thay giao diện.
+- CSS chịu trách nhiệm định dạng, màu sắc, font, bố cục, hiệu ứng và responsive. Dùng lại class/CSS Variables có sẵn; không tạo CSS bằng chuỗi JavaScript, hạn chế inline style. JS có thể truyền số liệu động cho biến CSS của biểu đồ/timeline; quy tắc hiển thị phải nằm trong CSS.
+- JavaScript chỉ xử lý sự kiện, kiểm tra dữ liệu, Fetch API, trạng thái đăng nhập/loading, tương tác DOM và dữ liệu động. Được tạo dòng tbody, danh sách/card dữ liệu, option, kết quả tìm kiếm và biểu đồ; không tạo toàn bộ shell hoặc form bằng chuỗi JS.
+- Modal/form/hộp thoại tĩnh dùng HTML `<template>` trong chính trang. JS clone template, điền giá trị và nối sự kiện; không nhúng cấu trúc form/header/footer vào JS.
+- Ưu tiên textContent/createElement cho dữ liệu người dùng/API; khi dùng chuỗi cho dữ liệu lặp phải escape đúng ngữ cảnh. Không đưa dữ liệu chưa kiểm tra vào URL ảnh hoặc innerHTML.
+- app.js chỉ điều phối xác thực, tải dữ liệu và khởi tạo module trang; common.js dùng tiện ích DOM chung. Tổ chức JS theo trang/nhóm nghiệp vụ; quản lý sân Admin dùng admin/courts.js, không tạo module rỗng/trùng chức năng.
+- Giữ thiết kế, icon, ảnh, responsive, điều hướng và nghiệp vụ đã có. Chỉ xóa render cũ khi không còn caller. Không thay nguồn API thật bằng dữ liệu hardcode/LocalStorage; nghiệp vụ chưa có API giữ chế độ mô phỏng và nhãn phân biệt.
+- Tất cả API PHP tiếp tục ở backend/api/, mỗi API một file, dùng chung backend/config/database.php. Không tạo API trùng hoặc API ở gốc.
+- Không tự tạo/chỉnh sửa/xóa bảng, cột, ENUM hoặc dữ liệu MySQL. Database do người dùng quản lý thủ công trong phpMyAdmin; kiểm thử ghi phải dùng môi trường thử riêng, không ghi database thật khi chỉ tái cấu trúc frontend.
+- Kiểm tra các nhóm trang, module import, đường dẫn CSS/JS/ảnh/API, modal, tìm/lọc/phân trang, đăng nhập ba vai trò và responsive sau thay đổi. Ghi rõ phần nào dùng API thật, phần nào dùng mock và giới hạn kiểm thử thực tế.
 
-Website phải hiển thị tốt trên:
+## 10. Phạm vi chức năng và quy tắc nghiệp vụ
 
-- Máy tính để bàn.
-- Laptop.
-- Tablet.
-- Điện thoại di động.
+Các nội dung dưới đây định hướng thiết kế, không khẳng định đã có API/schema hoặc chính sách đã chốt. Chỉ triển khai khi người dùng giao; đối chiếu UI và dữ liệu thật trước khi quyết định.
 
-Sidebar có thể thu gọn trên màn hình nhỏ. Các bảng dữ liệu phải có khả năng cuộn ngang khi cần thiết.
+### 10.1. Admin
 
-## 6. Xây dựng giao diện chung
+Dashboard, quản lý sân, khung giờ/giá, lịch đặt sân, khách hàng, nhân viên, dịch vụ, hóa đơn, thanh toán, khuyến mãi, báo cáo và cấu hình. Các trang quản lý có tìm kiếm, lọc, phân trang, xem/thêm/sửa/xóa theo quyền và chính sách. Hóa đơn có chi tiết tiền sân, dịch vụ, giảm giá, tổng tiền, CSS Print. Báo cáo theo kỳ/sân/dịch vụ, lượt đặt, tỷ lệ sử dụng/hủy và CSV nếu được yêu cầu. Cài đặt cơ sở, giờ hoạt động, chính sách đặt/hủy và thông tin thanh toán.
 
-### 6.1. Trang đăng nhập
+### 10.2. Staff
 
-Bao gồm:
+Dashboard vận hành, lịch đặt sân, tạo đơn trực tiếp, xác nhận đơn, thông tin khách cần thiết, check-in/check-out, dịch vụ phát sinh, lập hóa đơn, xác nhận thanh toán và hồ sơ cá nhân. Không quản lý nhân viên, cấu hình hoặc báo cáo tài chính tổng thể.
 
-- Logo website.
-- Tên hệ thống.
-- Email hoặc tên đăng nhập.
-- Mật khẩu.
-- Hiển thị hoặc ẩn mật khẩu.
-- Ghi nhớ đăng nhập.
-- Quên mật khẩu.
-- Nút đăng nhập.
-- Liên kết đăng ký tài khoản khách hàng.
-- Kiểm tra dữ liệu nhập bằng JavaScript.
-- Hiển thị thông báo lỗi.
+### 10.3. Customer
 
-Tạo tài khoản mẫu cho Admin, Staff và Customer để có thể trải nghiệm giao diện mà không cần Backend.
+Trang chủ, danh sách/chi tiết sân, giờ trống, đặt sân, xác nhận, lịch sử/chi tiết đơn của mình, dịch vụ, hồ sơ, liên hệ. Luồng: sân → ngày → giờ → dịch vụ → tạm tính → phương thức thanh toán → xác nhận. Hủy theo chính sách; đổi mật khẩu khi được giao. Không xem đơn của người khác.
 
-### 6.2. Trang đăng ký
-
-Bao gồm:
+### 10.4. Lịch đặt sân, giá và tính nhất quán dữ liệu
 
-- Họ và tên.
-- Số điện thoại.
-- Email.
-- Mật khẩu.
-- Xác nhận mật khẩu.
-- Đồng ý điều khoản sử dụng.
-- Nút đăng ký.
-- Liên kết quay lại đăng nhập.
-
-### 6.3. Trang quên mật khẩu
+- Lịch Timeline/Calendar: sân theo hàng, giờ theo cột (UI tham chiếu 06:00–23:00, ưu tiên giờ hoạt động thực tế); chọn ngày, ngày trước/sau, hôm nay, phân biệt trống/đã đặt/bảo trì. Modal tạo đơn hoặc chi tiết theo quyền.
+- Trạng thái nghiệp vụ hiển thị: chờ xác nhận, đã xác nhận, đang sử dụng, đã hoàn thành, đã hủy. Màu tham chiếu: trắng/xám nhạt, vàng, xanh dương, xanh lá, xám đậm, đỏ nhạt cho không khả dụng. Mã trạng thái DB phải theo schema thật, không tự thêm ENUM.
+- Backend đặt sân phải kiểm tra sân hoạt động, ngày giờ hợp lệ, giờ mở cửa, chính sách và trùng lịch ở server. Với khoảng nửa mở [start,end), hai lịch giao nhau khi `existing_start < requested_end` và `existing_end > requested_start` trên cùng sân/ngày hoặc khoảng thời gian liên quan. Xác định trạng thái giữ chỗ từ quy tắc nghiệp vụ, không tính đơn đã hủy là giữ chỗ.
+- Khi triển khai đặt sân thật, dùng transaction và khóa nhất quán (ví dụ khóa bản ghi sân trước khi kiểm tra/ghi, mọi luồng liên quan cùng tuân thủ) hoặc cơ chế ràng buộc phù hợp để tránh double booking do hai request đồng thời. Không chỉ kiểm tra bằng JavaScript hay SELECT rồi INSERT không bảo vệ tranh chấp.
+- Khi chuyển trạng thái, kiểm tra trạng thái hiện tại và quyền; không tự cho phép bỏ bước hoặc sửa đơn đã hoàn thành. Chính sách hủy, đặt cọc, khuyến mãi, thanh toán cần được xác định trước khi code.
+- Tổng tiền do backend tính lại từ giá thật, thời lượng, dịch vụ và giảm giá hợp lệ. Tách trạng thái booking khỏi thanh toán. Chống ghi thanh toán/hóa đơn trùng; thao tác liên quan nhiều bảng phải nhất quán, không tạo số liệu doanh thu giả.
+- Thống kê doanh thu phải dựa vào trạng thái giao dịch hợp lệ và định nghĩa kỳ báo cáo được duyệt; không tự gán tổng booking thành doanh thu thực thu.
 
-Bao gồm giao diện nhập email, xác nhận yêu cầu và thông báo mô phỏng gửi yêu cầu đặt lại mật khẩu.
+## 11. Quy trình làm việc khi nhận lệnh
 
-Không thực hiện gửi email thật.
+1. Xác định mục tiêu, phạm vi và loại nhiệm vụ: API, Frontend, SQL, tích hợp, sửa lỗi hoặc giải thích.
+2. Đọc file liên quan, `git status` nếu có Git, xác định API/JS/HTML đang sử dụng, schema và contract; tìm chức năng trùng trước khi tạo file mới.
+3. Lập phương án ngắn; nếu đủ thông tin thì thực hiện trực tiếp. Nếu thiếu schema/chính sách quyết định kết quả hoặc cần thao tác phá hủy, nêu thông tin cần xác nhận; có thể hoàn thành phần không bị chặn trước.
+4. Chỉnh sửa tối thiểu, tái sử dụng file/hàm hiện tại. Không xóa thay đổi của người dùng, không sửa ngoài phạm vi, không `git reset --hard`, force push hoặc tự commit/push nếu không được yêu cầu.
+5. Kiểm tra cú pháp, luồng nghiệp vụ, phân quyền, contract và các caller. Nếu có khả năng chạy, test trường hợp thành công và thất bại; xem diff để phát hiện thay đổi ngoài phạm vi.
+6. Báo kết quả bằng tiếng Việt: file đã thay đổi, hành vi đã làm, SQL cần chạy thủ công (nếu có), cách test, kết quả test thực tế, giới hạn/công việc còn thiếu.
 
-## 7. Xây dựng giao diện Admin
+### 11.1. Khi được giao làm API
 
-### 7.1. Bố cục quản trị
+- Viết một file PHP riêng đúng thư mục; dùng PDO chung nếu cần DB; không thêm bảng/cột nếu chưa được duyệt.
+- Cung cấp method, URL, headers, body mẫu, response/status dự kiến, yêu cầu phiên/role và cách test Postman. Không đưa mật khẩu thật vào ví dụ.
+- Nếu chỉ được giao API backend, không tự sửa UI ngoài phạm vi; nêu cách tích hợp. Nếu được giao chức năng hoàn chỉnh hoặc kết nối frontend, cập nhật cả JS/HTML liên quan và kiểm tra luồng end-to-end.
 
-Thiết kế layout quản trị bao gồm:
+### 11.2. Khi được giao sửa lỗi
 
-**Sidebar:**
+- Tìm nguyên nhân dựa trên code, lỗi thực tế, Network/Console hoặc log phù hợp. Không sửa mò hoặc thêm workaround che lỗi.
+- Không vô hiệu hóa authentication, authorization, CSRF, kiểm tra trùng hoặc ràng buộc DB để làm chức năng chạy.
 
-- Tổng quan.
-- Quản lý sân cầu lông.
-- Quản lý khung giờ.
-- Quản lý đặt sân.
-- Lịch đặt sân.
-- Quản lý khách hàng.
-- Quản lý nhân viên.
-- Quản lý dịch vụ.
-- Quản lý hóa đơn.
-- Quản lý thanh toán.
-- Quản lý khuyến mãi.
-- Báo cáo và thống kê.
-- Cài đặt hệ thống.
-- Đăng xuất.
-
-**Header:**
-
-- Nút thu gọn Sidebar.
-- Breadcrumb.
-- Ô tìm kiếm.
-- Thông báo.
-- Ảnh đại diện.
-- Menu tài khoản cá nhân.
-
-Sidebar và Header phải đồng nhất trên toàn bộ các trang quản trị.
-
-### 7.2. Trang Dashboard
-
-Hiển thị các thông tin tổng quan:
-
-- Tổng số sân cầu lông.
-- Số sân đang sử dụng.
-- Số sân còn trống.
-- Số lượt đặt sân hôm nay.
-- Số khách hàng.
-- Doanh thu hôm nay.
-- Doanh thu tháng hiện tại.
-- Biểu đồ doanh thu theo ngày.
-- Biểu đồ tỷ lệ sử dụng sân.
-- Danh sách lịch đặt sân gần nhất.
-- Danh sách sân đang hoạt động.
-- Các thao tác nhanh.
-
-Sử dụng CSS, SVG hoặc Canvas để xây dựng biểu đồ.
-
-### 7.3. Quản lý sân cầu lông
-
-Hiển thị danh sách sân với các thông tin:
-
-- Mã sân.
-- Tên sân.
-- Hình ảnh.
-- Loại sân.
-- Giá thuê cơ bản.
-- Mô tả.
-- Trạng thái.
-- Thao tác.
-
-Các trạng thái gồm:
-
-- Đang hoạt động.
-- Ngừng hoạt động.
-- Đang bảo trì.
-
-Chức năng giao diện:
-
-- Thêm sân.
-- Xem chi tiết sân.
-- Chỉnh sửa thông tin sân.
-- Xóa sân.
-- Tìm kiếm.
-- Lọc theo trạng thái.
-- Phân trang.
-- Modal xác nhận xóa.
-
-### 7.4. Quản lý khung giờ và giá thuê
-
-Hiển thị:
-
-- Mã khung giờ.
-- Sân áp dụng.
-- Giờ bắt đầu.
-- Giờ kết thúc.
-- Loại ngày áp dụng.
-- Giá thuê.
-- Trạng thái.
-
-Cho phép thiết lập giá thuê khác nhau theo giờ cao điểm, giờ thấp điểm, ngày thường và cuối tuần.
-
-### 7.5. Quản lý đặt sân
-
-Hiển thị:
-
-- Mã đặt sân.
-- Tên khách hàng.
-- Số điện thoại.
-- Tên sân.
-- Ngày đặt.
-- Ngày sử dụng.
-- Giờ bắt đầu.
-- Giờ kết thúc.
-- Tổng tiền.
-- Trạng thái đặt sân.
-- Trạng thái thanh toán.
-- Thao tác.
-
-Các trạng thái đặt sân:
-
-- Chờ xác nhận.
-- Đã xác nhận.
-- Đang sử dụng.
-- Đã hoàn thành.
-- Đã hủy.
-
-Chức năng giao diện:
-
-- Tạo đơn đặt sân.
-- Xác nhận đặt sân.
-- Chỉnh sửa đơn đặt sân.
-- Xem chi tiết.
-- Hủy đặt sân.
-- Tìm kiếm.
-- Lọc theo sân, ngày và trạng thái.
-
-### 7.6. Lịch đặt sân
-
-Đây là chức năng quan trọng nhất của website.
-
-Thiết kế giao diện lịch đặt sân dạng Timeline hoặc Calendar.
-
-Yêu cầu:
-
-- Hiển thị danh sách sân theo hàng.
-- Hiển thị khung giờ từ 06:00 đến 23:00 theo cột.
-- Có thể chọn ngày cần xem.
-- Có nút chuyển ngày trước và ngày sau.
-- Có nút quay về ngày hôm nay.
-- Hiển thị rõ các khung giờ đã đặt và còn trống.
-- Hiển thị thông tin khách hàng trong khung giờ đã đặt.
-- Khi nhấn vào khung giờ trống, mở modal tạo lịch đặt sân.
-- Khi nhấn vào khung giờ đã đặt, mở modal xem chi tiết.
-- Mô phỏng kiểm tra trùng lịch bằng JavaScript.
-
-Quy ước màu sắc:
-
-- Trắng hoặc xám nhạt: Còn trống.
-- Vàng: Chờ xác nhận.
-- Xanh dương: Đã xác nhận.
-- Xanh lá: Đang sử dụng.
-- Xám đậm: Đã hoàn thành.
-- Đỏ nhạt: Bảo trì hoặc không khả dụng.
-
-### 7.7. Quản lý khách hàng
-
-Hiển thị:
-
-- Mã khách hàng.
-- Họ và tên.
-- Số điện thoại.
-- Email.
-- Ngày đăng ký.
-- Số lượt đặt sân.
-- Tổng chi tiêu.
-- Trạng thái tài khoản.
+## 12. Kiểm thử và tiêu chí hoàn thành
 
-Có giao diện thêm, sửa, xem chi tiết, tìm kiếm và khóa tài khoản khách hàng.
-
-### 7.8. Quản lý nhân viên
-
-Hiển thị:
-
-- Mã nhân viên.
-- Họ và tên.
-- Số điện thoại.
-- Email.
-- Chức vụ.
-- Ngày vào làm.
-- Trạng thái làm việc.
-
-Có giao diện thêm, sửa, xem chi tiết và ngừng hoạt động tài khoản nhân viên.
+### 12.1. Kiểm thử kỹ thuật
 
-### 7.9. Quản lý dịch vụ
-
-Các dịch vụ mẫu:
-
-- Cho thuê vợt cầu lông.
-- Bán cầu lông.
-- Nước suối.
-- Nước thể thao.
-- Cho thuê giày.
-- Khăn lạnh.
-
-Hiển thị mã dịch vụ, tên dịch vụ, hình ảnh, loại dịch vụ, đơn giá, số lượng và trạng thái.
-
-Có giao diện thêm, sửa, xóa và tìm kiếm dịch vụ.
-
-### 7.10. Quản lý hóa đơn
-
-Hiển thị:
-
-- Mã hóa đơn.
-- Mã đặt sân.
-- Khách hàng.
-- Tiền thuê sân.
-- Tiền dịch vụ.
-- Tiền giảm giá.
-- Tổng thanh toán.
-- Ngày lập.
-- Nhân viên lập hóa đơn.
-- Trạng thái.
-
-Thiết kế giao diện xem chi tiết hóa đơn và in hóa đơn bằng CSS Print.
-
-### 7.11. Quản lý thanh toán
-
-Hiển thị:
-
-- Mã giao dịch.
-- Mã hóa đơn.
-- Khách hàng.
-- Số tiền.
-- Phương thức thanh toán.
-- Thời gian thanh toán.
-- Trạng thái.
-
-Phương thức thanh toán gồm tiền mặt và chuyển khoản ngân hàng.
-
-Chỉ mô phỏng thanh toán, không tích hợp cổng thanh toán thật.
-
-### 7.12. Quản lý khuyến mãi
-
-Hiển thị:
-
-- Mã khuyến mãi.
-- Tên chương trình.
-- Loại giảm giá.
-- Giá trị giảm giá.
-- Ngày bắt đầu.
-- Ngày kết thúc.
-- Trạng thái.
-
-Có giao diện tạo, chỉnh sửa và ngừng áp dụng khuyến mãi.
-
-### 7.13. Báo cáo và thống kê
-
-Thiết kế các biểu đồ và bảng thống kê:
-
-- Doanh thu theo ngày, tháng và năm.
-- Doanh thu theo từng sân.
-- Doanh thu từ dịch vụ.
-- Tổng số lượt đặt sân.
-- Tỷ lệ sử dụng sân.
-- Tỷ lệ hủy đặt sân.
-- Khung giờ được đặt nhiều nhất.
-- Khách hàng sử dụng dịch vụ nhiều nhất.
-- Dịch vụ bán chạy nhất.
+- PHP: chạy `php -l <file.php>` cho file PHP đã sửa. Nếu PHP không có trong PATH trên Windows, kiểm tra `C:\xampp\php\php.exe` trước khi dùng. Ví dụ PowerShell: `& 'C:\xampp\php\php.exe' -l 'backend\api\login.php'`.
+- Kiểm tra Apache port 9000, MySQL port 3307, đường dẫn URL và kết nối DB khi môi trường cho phép. Không tự thay cấu hình hoặc khởi động dịch vụ toàn máy khi không được phép.
+- Postman: đúng method, URL, Content-Type, JSON body và headers; giữ cookie session trong cookie jar cùng host/port phù hợp. Đăng nhập trước khi test API cần quyền; logout với header yêu cầu; không vô hiệu hóa kiểm tra nguồn để test.
+- Test dữ liệu hợp lệ/sai, thiếu trường, trùng dữ liệu, không có phiên, sai role, sai ownership, sai method, lỗi DB; với booking kiểm tra hai request đồng thời nếu có môi trường kiểm thử an toàn.
+- Trình duyệt: Developer Tools → Network/Console, kiểm tra response, cookie/redirect, loading/error state, refresh, logout và nút Back, responsive, link/ảnh. Không tuyên bố đã test nếu không có môi trường chạy.
+- Chỉ dùng tài khoản/dữ liệu test được phép; không tạo/xóa dữ liệu thật hoặc tự seed. Không chạy thử thao tác ghi nếu chưa có dữ liệu/môi trường an toàn.
 
-Có bộ lọc thời gian và chức năng xuất báo cáo CSV từ dữ liệu mẫu.
+### 12.2. Checklist trước khi kết thúc
 
-### 7.14. Cài đặt hệ thống
+- [ ] Đúng yêu cầu, không phát sinh module hoặc file trùng lặp.
+- [ ] Đúng cấu trúc `backend/api/` và cấu hình PDO chung; logout không cần DB.
+- [ ] Không tự thay schema, giao diện, cổng, credential hay quyền người dùng.
+- [ ] Validation, session, role, ownership, CSRF và SQL an toàn ở phần thay đổi.
+- [ ] Contract API/JS tương thích; không fallback auth sang mock.
+- [ ] Xử lý lỗi, kiểm tra cú pháp/test có thể thực hiện, không lộ bí mật.
+- [ ] Báo rõ file đã chỉnh, cách chạy/test và những phần chưa kiểm thử.
 
-Bao gồm:
+## 13. Tài liệu và báo cáo kết quả
 
-- Tên cơ sở sân cầu lông.
-- Logo.
-- Địa chỉ.
-- Số điện thoại.
-- Email.
-- Giờ mở cửa.
-- Giờ đóng cửa.
-- Chính sách đặt sân.
-- Chính sách hủy sân.
-- Thông tin thanh toán.
+- Cập nhật README liên quan nếu thay đổi làm tài liệu sai; ghi cách chạy XAMPP, contract API, module mock/API thật, cách test và giới hạn. Không ghi secret.
+- Chỉ cập nhật AGENTS.md khi người dùng yêu cầu hoặc đã thống nhất thay đổi dài hạn.
+- Báo kết quả: đã thực hiện, file thay đổi, cách kiểm tra, kết quả test và giới hạn.
 
-## 8. Xây dựng giao diện nhân viên
+## 14. Quy tắc kết thúc
 
-Thiết kế giao diện nhân viên đồng nhất với Admin nhưng giới hạn các chức năng.
-
-Bao gồm:
-
-- Dashboard nhân viên.
-- Xem lịch đặt sân.
-- Tạo đơn đặt sân trực tiếp.
-- Xác nhận đặt sân.
-- Quản lý thông tin khách hàng.
-- Check-in khi khách đến sân.
-- Thêm dịch vụ phát sinh.
-- Check-out khi khách trả sân.
-- Tạo hóa đơn.
-- Xác nhận thanh toán.
-- Xem và chỉnh sửa thông tin cá nhân.
-
-Không hiển thị các chức năng quản lý nhân viên, cấu hình toàn hệ thống hoặc báo cáo tài chính tổng thể của Admin.
-
-## 9. Xây dựng giao diện khách hàng
-
-Giao diện khách hàng phải có thiết kế khác với giao diện quản trị, mang phong cách website dịch vụ thể thao hiện đại.
-
-### 9.1. Trang chủ
-
-Bao gồm:
-
-- Header.
-- Logo.
-- Menu điều hướng.
-- Banner giới thiệu sân cầu lông.
-- Nút đặt sân ngay.
-- Danh sách sân nổi bật.
-- Bảng giá thuê sân.
-- Dịch vụ đi kèm.
-- Giới thiệu cơ sở vật chất.
-- Hướng dẫn đặt sân.
-- Thông tin liên hệ.
-- Footer.
-
-### 9.2. Trang danh sách sân
-
-Hiển thị dạng Card:
-
-- Hình ảnh sân.
-- Tên sân.
-- Loại sân.
-- Giá thuê.
-- Mô tả ngắn.
-- Trạng thái hoạt động.
-- Nút xem chi tiết.
-- Nút đặt sân.
-
-Có chức năng tìm kiếm và lọc sân.
-
-### 9.3. Trang chi tiết sân
-
-Bao gồm:
-
-- Bộ sưu tập hình ảnh.
-- Tên sân.
-- Mô tả chi tiết.
-- Giá thuê.
-- Tiện ích.
-- Nội quy sử dụng sân.
-- Lịch khung giờ còn trống.
-- Nút đặt sân.
-
-### 9.4. Trang đặt sân
-
-Thiết kế quy trình đặt sân theo từng bước:
-
-Bước 1: Chọn sân cầu lông.
-
-Bước 2: Chọn ngày sử dụng.
-
-Bước 3: Chọn khung giờ bắt đầu và kết thúc.
-
-Bước 4: Chọn dịch vụ đi kèm nếu có.
-
-Bước 5: Kiểm tra thông tin đặt sân.
-
-Bước 6: Chọn phương thức thanh toán.
-
-Bước 7: Xác nhận đặt sân.
-
-Hiển thị bảng tạm tính tiền thuê sân, tiền dịch vụ, giảm giá và tổng thanh toán.
-
-Tự động cập nhật tổng tiền bằng JavaScript khi người dùng thay đổi lựa chọn.
-
-### 9.5. Trang xác nhận đặt sân
-
-Hiển thị:
-
-- Thông báo đặt sân thành công.
-- Mã đặt sân.
-- Thông tin khách hàng.
-- Tên sân.
-- Ngày sử dụng.
-- Khung giờ sử dụng.
-- Tổng tiền.
-- Phương thức thanh toán.
-- Nút xem lịch sử đặt sân.
-- Nút quay lại trang chủ.
-
-### 9.6. Trang lịch sử đặt sân
-
-Hiển thị danh sách các đơn đặt sân của khách hàng.
-
-Cho phép xem chi tiết, lọc trạng thái và mô phỏng hủy đặt sân theo điều kiện.
-
-### 9.7. Trang thông tin cá nhân
-
-Bao gồm:
-
-- Ảnh đại diện.
-- Họ và tên.
-- Email.
-- Số điện thoại.
-- Cập nhật thông tin cá nhân.
-- Đổi mật khẩu.
-
-### 9.8. Trang liên hệ
-
-Bao gồm:
-
-- Địa chỉ sân cầu lông.
-- Số điện thoại.
-- Email.
-- Giờ hoạt động.
-- Biểu mẫu liên hệ.
-- Khu vực hiển thị bản đồ hoặc hình ảnh minh họa vị trí.
-
-## 10. Xử lý dữ liệu mẫu bằng JavaScript
-
-Do chưa có Backend, hãy sử dụng Mock Data để mô phỏng dữ liệu của hệ thống.
-
-Tạo dữ liệu mẫu có tính liên kết giữa các đối tượng:
-
-- Tài khoản.
-- Sân cầu lông.
-- Khung giờ.
-- Đơn đặt sân.
-- Khách hàng.
-- Nhân viên.
-- Dịch vụ.
-- Hóa đơn.
-- Thanh toán.
-- Khuyến mãi.
-
-Sử dụng LocalStorage để lưu dữ liệu mẫu và duy trì dữ liệu khi tải lại trang.
-
-Các thao tác phải thực sự hoạt động trên dữ liệu mẫu:
-
-- Thêm dữ liệu.
-- Chỉnh sửa dữ liệu.
-- Xóa dữ liệu.
-- Tìm kiếm.
-- Lọc dữ liệu.
-- Sắp xếp.
-- Phân trang.
-- Đặt sân.
-- Kiểm tra trùng lịch.
-- Tính tiền thuê sân.
-- Tính tiền dịch vụ.
-- Thay đổi trạng thái đặt sân.
-- Tạo hóa đơn.
-- Mô phỏng thanh toán.
-- Cập nhật thống kê.
-
-Dữ liệu phải nhất quán giữa giao diện Admin, Staff và Customer khi sử dụng cùng một trình duyệt và cùng địa chỉ localhost.
-
-Không chỉ thiết kế giao diện tĩnh hoặc tạo các nút không có chức năng.
-
-## 11. Chuẩn bị tích hợp Backend trong tương lai
-
-Tổ chức JavaScript theo hướng tách biệt giao diện, xử lý nghiệp vụ và truy xuất dữ liệu.
-
-Tạo file config.js để lưu các cấu hình chung.
-
-Ví dụ:
-
-```javascript
-const CONFIG = {
-  USE_MOCK_DATA: true,
-  API_BASE_URL: "/badminton-management/backend/api",
-  CURRENCY: "VND",
-  LOCALE: "vi-VN",
-};
-```
-
-Tạo file api.js làm lớp xử lý các yêu cầu HTTP bằng Fetch API trong tương lai.
-
-Tạo file mock-service.js để xử lý dữ liệu mẫu trong giai đoạn hiện tại.
-
-Các file JavaScript của từng trang không nên truy cập trực tiếp LocalStorage để thực hiện nghiệp vụ. Thay vào đó, sử dụng các hàm từ lớp xử lý dữ liệu chung.
-
-Khi Backend được xây dựng sau này, tôi muốn có thể chuyển từ Mock Data sang API PHP mà không phải viết lại toàn bộ giao diện.
-
-Backend trong tương lai sẽ được tổ chức theo nguyên tắc mỗi API nằm trong một file PHP riêng biệt, ví dụ:
-
-```text
-backend/
-├── config/
-│   └── database.php
-│
-└── api/
-    ├── register.php
-    ├── login.php
-    ├── logout.php
-    │
-    ├── courts/
-    │   ├── get_all.php
-    │   ├── get_by_id.php
-    │   ├── create.php
-    │   ├── update.php
-    │   └── delete.php
-    │
-    └── bookings/
-        ├── get_all.php
-        ├── get_by_id.php
-        ├── create.php
-        ├── update.php
-        └── cancel.php
-```
-
-Đây chỉ là cấu trúc tham khảo cho giai đoạn phát triển sau. Không tạo hoặc triển khai các file PHP này trong giai đoạn hiện tại.
-
-## 12. Các thành phần giao diện dùng chung
-
-Xây dựng các thành phần có thể tái sử dụng:
-
-- Button.
-- Input.
-- Select.
-- Checkbox.
-- Radio Button.
-- Modal.
-- Confirm Dialog.
-- Toast Notification.
-- Badge trạng thái.
-- Data Table.
-- Pagination.
-- Search Box.
-- Filter.
-- Breadcrumb.
-- Dropdown Menu.
-- Loading Spinner.
-- Empty State.
-- Error State.
-- Statistics Card.
-- Sidebar.
-- Header.
-- Footer.
-
-Đảm bảo thiết kế đồng nhất trên tất cả các trang.
-
-## 13. Yêu cầu chất lượng mã nguồn
-
-- Code rõ ràng, dễ đọc và dễ bảo trì.
-- Đặt tên file, biến và hàm có ý nghĩa.
-- Tách riêng HTML, CSS và JavaScript.
-- Hạn chế viết CSS và JavaScript trực tiếp trong HTML.
-- Không dồn toàn bộ JavaScript vào một file lớn.
-- Không lặp lại mã nguồn không cần thiết.
-- Chú thích những đoạn code xử lý nghiệp vụ quan trọng.
-- Sử dụng HTML Semantic.
-- Kiểm tra dữ liệu nhập từ biểu mẫu.
-- Xử lý các trường hợp không có dữ liệu.
-- Không để xảy ra lỗi trong Developer Console.
-- Không để đường dẫn hình ảnh hoặc liên kết bị lỗi.
-- Không sử dụng thông tin cá nhân thật trong dữ liệu mẫu.
-- Không sử dụng mật khẩu thật.
-- Phân quyền bằng JavaScript chỉ phục vụ mô phỏng giao diện, không được xem là cơ chế bảo mật thực tế.
-
-## 14. Tài khoản đăng nhập thử nghiệm
-
-Tạo sẵn 3 tài khoản mẫu để kiểm tra giao diện.
-
-**Admin**
-
-- Email: admin@example.com
-- Mật khẩu: Admin123
-
-**Staff**
-
-- Email: staff@example.com
-- Mật khẩu: Staff123
-
-**Customer**
-
-- Email: customer@example.com
-- Mật khẩu: Customer123
-
-Sau khi đăng nhập thành công bằng dữ liệu mẫu, tự động chuyển hướng đến trang tương ứng với vai trò.
-
-Đây chỉ là tài khoản thử nghiệm Frontend, không phải hệ thống xác thực thực tế.
-
-## 15. Yêu cầu thực hiện
-
-Hãy trực tiếp kiểm tra thư mục làm việc hiện tại và thực hiện lần lượt:
-
-1. Kiểm tra cấu trúc dự án hiện có.
-2. Tạo các thư mục và file Frontend cần thiết.
-3. Xây dựng hệ thống CSS dùng chung.
-4. Xây dựng layout và các thành phần giao diện.
-5. Xây dựng các trang đăng nhập và đăng ký.
-6. Hoàn thiện giao diện Admin.
-7. Hoàn thiện giao diện Staff.
-8. Hoàn thiện giao diện Customer.
-9. Xây dựng Mock Data và xử lý JavaScript.
-10. Kiểm tra liên kết điều hướng giữa các trang.
-11. Kiểm tra các chức năng tương tác.
-12. Kiểm tra Responsive Design.
-13. Sửa các lỗi phát hiện được.
-14. Viết file README.md hướng dẫn sử dụng.
-
-Không chỉ cung cấp đoạn code mẫu hoặc giải thích lý thuyết. Hãy trực tiếp tạo và chỉnh sửa các file trong thư mục dự án.
-
-Không tự ý xóa hoặc ghi đè các file có sẵn không liên quan đến dự án.
-
-Nếu môi trường không hỗ trợ kiểm thử trình duyệt, hãy ghi rõ những chức năng chưa được kiểm thử.
-
-## 16. Kết quả mong muốn
-
-Sau khi hoàn thành, tôi muốn nhận được một website Frontend hoàn chỉnh có thể chạy trực tiếp trên XAMPP.
-
-Đường dẫn chạy dự kiến:
-
-```text
-http://localhost:9000/badminton-management/
-```
-
-Nếu sử dụng tên thư mục dự án khác, hãy điều chỉnh đường dẫn tương ứng.
-
-File README.md cần trình bày:
-
-- Giới thiệu dự án.
-- Công nghệ sử dụng.
-- Cấu trúc thư mục.
-- Hướng dẫn chạy trên XAMPP.
-- Danh sách tài khoản mẫu.
-- Danh sách chức năng đã hoàn thành.
-- Các chức năng đang sử dụng Mock Data.
-- Cách khôi phục dữ liệu mẫu.
-- Hướng dẫn tích hợp Backend PHP trong tương lai.
-- Các giới hạn và chức năng chưa được kiểm thử.
-
-Lưu ý quan trọng cuối cùng: Giai đoạn này CHỈ XÂY DỰNG FRONTEND bằng HTML, CSS và JavaScript thuần. KHÔNG CODE BACKEND PHP, KHÔNG TẠO DATABASE MYSQL và KHÔNG TRIỂN KHAI API THẬT.
-
-Hãy bắt đầu thực hiện dự án ngay trong thư mục làm việc hiện tại.
+Đọc AGENTS.md không phải lệnh triển khai. Chỉ thực hiện nhiệm vụ cụ thể, không tự mở rộng phạm vi.

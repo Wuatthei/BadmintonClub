@@ -1,25 +1,166 @@
 <!doctype html>
 <html lang="vi">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Smash Club – đặt sân cầu lông và quản lý hoạt động sân. Website Frontend trải nghiệm bằng dữ liệu mẫu.">
-  <meta name="theme-color" content="#15803d">
-  <title>Trang chủ · Smash Club</title>
-  <link rel="icon" href="frontend/assets/icons/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="frontend/assets/css/reset.css">
-  <link rel="stylesheet" href="frontend/assets/css/variables.css">
-  <link rel="stylesheet" href="frontend/assets/css/common.css">
-  <link rel="stylesheet" href="frontend/assets/css/components.css">
-  <link rel="stylesheet" href="frontend/assets/css/auth.css">
-  <link rel="stylesheet" href="frontend/assets/css/admin.css">
-  <link rel="stylesheet" href="frontend/assets/css/staff.css">
-  <link rel="stylesheet" href="frontend/assets/css/customer.css">
-  <link rel="stylesheet" href="frontend/assets/css/responsive.css">
-  <script type="module" src="frontend/assets/js/app.js?v=staff-20261201"></script>
+  <head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<meta content="Smash Club – đặt sân cầu lông và quản lý hoạt động sân. Website Frontend trải nghiệm bằng dữ liệu mẫu." name="description"/>
+<meta content="#15803d" name="theme-color"/>
+<title>Trang chủ · Smash Club</title>
+<link href="frontend/assets/icons/favicon.svg" rel="icon" type="image/svg+xml"/>
+<link href="frontend/assets/css/reset.css" rel="stylesheet"/>
+<link href="frontend/assets/css/variables.css" rel="stylesheet"/>
+<link href="frontend/assets/css/common.css" rel="stylesheet"/>
+<link href="frontend/assets/css/components.css" rel="stylesheet"/>
+<link href="frontend/assets/css/auth.css" rel="stylesheet"/>
+<link href="frontend/assets/css/admin.css" rel="stylesheet"/>
+<link href="frontend/assets/css/staff.css" rel="stylesheet"/>
+<link href="frontend/assets/css/customer.css" rel="stylesheet"/>
+<link href="frontend/assets/css/responsive.css" rel="stylesheet"/>
+<script src="frontend/assets/js/app.js?v=customer-booking-20261204" type="module"></script>
 </head>
-<body data-page="home" data-role="customer">
-  <div id="app"><div class="loading-state" role="status"><span class="spinner"></span><p>Đang chuẩn bị sân đấu...</p></div></div>
-  <noscript><p>Vui lòng bật JavaScript để sử dụng giao diện đặt sân.</p></noscript>
-</body>
+  <body data-page="home" data-role="customer" data-layout="static">
+    <div id="app">
+      <div class="customer-layout">
+        <header class="site-header">
+          <div class="container site-nav">
+            <a aria-label="Smash Club, trang chủ" class="brand" href="index.html"><span class="brand-mark"><svg aria-hidden="true" class="icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewBox="0 0 24 24"><rect height="16" rx="2" width="18" x="3" y="4"></rect><path d="M3 12h18M8 4v16M16 4v16M8 8h8M8 16h8"></path></svg></span><span data-brand-label="">smash<span class="brand-dot">.</span><small>CÂU LẠC BỘ CẦU LÔNG</small></span></a>
+            <button aria-expanded="false" aria-label="Mở điều hướng" class="icon-button mobile-nav-toggle"><svg aria-hidden="true" class="icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"></path></svg></button>
+            <nav aria-label="Điều hướng chính" class="public-nav"><a class="active" href="index.html">Trang chủ</a><a class="" href="frontend/customer/courts.html">Sân cầu lông</a><a class="" href="frontend/customer/services.html">Dịch vụ</a><a class="" href="frontend/customer/contact.html">Liên hệ</a></nav>
+            <div class="public-actions">
+              <a class="login-link" data-guest="" href="login.html">Đăng nhập</a>
+              <details class="account-menu" data-authenticated>
+                <summary><span class="avatar" data-user-avatar="">—</span><span class="account-copy" data-user-name="">—</span></summary>
+                <div class="dropdown"><a data-management-link="" hidden="" href="frontend/admin/dashboard.html">Trang quản lý</a><a data-customer-link="" href="frontend/customer/my-bookings.html">Lịch đặt sân của tôi</a><a data-customer-link="" href="frontend/customer/profile.html">Thông tin cá nhân</a><button class="logout-button">Đăng xuất</button></div>
+              </details>
+              <a class="button small" href="frontend/customer/booking.html">Đặt sân ngay</a>
+            </div>
+          </div>
+        </header>
+        <main id="page-content">
+          <section class="hero">
+            <div class="container hero-inner">
+              <div class="hero-copy">
+                <div class="hero-label"><i></i> KHÔNG GIAN CHO NHỮNG NGƯỜI YÊU CẦU LÔNG</div>
+                <h1>Nơi đam mê<br/><em>chạm sân.</em></h1>
+                <p>Một sân đấu chất lượng. Một nhóm bạn đồng điệu.<br/>Đặt khung giờ yêu thích và tận hưởng từng đường cầu cùng Smash Club.</p>
+                <div class="hero-buttons"><a class="button" href="frontend/customer/booking.html">Đặt sân ngay</a><a class="button secondary" href="frontend/customer/courts.html">Khám phá sân</a></div>
+                <div class="hero-social">
+                  <div class="avatar-stack"><span>MA</span><span>HN</span><span>TL</span><span>+</span></div>
+                  <div><strong>Thêm đồng đội, thêm niềm vui.</strong>Cộng đồng yêu cầu lông tại Smash Club</div>
+                </div>
+              </div>
+              <div class="hero-art">
+                <span class="hero-art-caption">SMASH CLUB / CHẠM SÂN, CHẠM ĐAM MÊ</span>
+                <span class="hero-art-badge">MỖI NGÀY · 06:00–23:00</span>
+                <img alt="Minh họa sân cầu lông trong nhà cùng hai người chơi" src="frontend/assets/images/court-hero.svg"/>
+                <div class="hero-float">
+                  <svg aria-hidden="true" class="icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"></path></svg>
+                  <div><strong>Sân đã sẵn sàng. Còn bạn?</strong><span data-home-courts="">—</span></div>
+                </div>
+              </div>
+            </div>
+          </section>
+          <section class="benefit-strip">
+            <div class="container benefit-inner">
+              <div class="benefit-item">
+                <svg aria-hidden="true" class="icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewBox="0 0 24 24"><rect height="16" rx="2" width="18" x="3" y="4"></rect><path d="M3 12h18M8 4v16M16 4v16M8 8h8M8 16h8"></path></svg>
+                <div><strong>Sân chơi chất lượng</strong><span>Thảm êm, ánh sáng chuẩn</span></div>
+              </div>
+              <div class="benefit-item">
+                <svg aria-hidden="true" class="icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>
+                <div><strong>Linh hoạt khung giờ</strong><span>06:00 – 23:00 mỗi ngày</span></div>
+              </div>
+              <div class="benefit-item">
+                <svg aria-hidden="true" class="icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewBox="0 0 24 24"><path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6l8-3Z"></path><path d="m8 12 3 3 5-6"></path></svg>
+                <div><strong>Đặt sân thuận tiện</strong><span>Chọn giờ, xác nhận, ra sân</span></div>
+              </div>
+              <div class="benefit-item">
+                <svg aria-hidden="true" class="icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewBox="0 0 24 24"><path d="M3 21v-2a5 5 0 0 1 5-5h3a5 5 0 0 1 5 5v2M17 4a4 4 0 0 1 0 8M21 21v-2a5 5 0 0 0-3-4"></path><circle cx="9.5" cy="7" r="4"></circle></svg>
+                <div><strong>Kết nối đam mê</strong><span>Chơi cùng bạn bè, đồng đội</span></div>
+              </div>
+            </div>
+          </section>
+          <section class="site-section">
+            <div class="container">
+              <div class="section-heading">
+                <div><span class="eyebrow">CHỌN KHÔNG GIAN CỦA BẠN</span><h2>Sân tốt cho từng trận hay.</h2><p>Thoải mái di chuyển, tự tin trong mỗi pha cầu.</p></div>
+                <a href="frontend/customer/courts.html">Khám phá tất cả sân</a>
+              </div>
+              <div class="court-grid" id="home-courts"></div>
+            </div>
+          </section>
+          <section class="site-section soft-section" id="bang-gia">
+            <div class="container price-layout">
+              <div class="price-intro"><span class="eyebrow">GIÁ RÕ RÀNG, CHƠI THOẢI MÁI</span><h2>Khung giờ phù hợp.<br/>Trải nghiệm xứng đáng.</h2><p>Chọn giờ chơi theo nhịp sống của bạn. Giá thuê được tính tự động theo từng giờ, cùng dịch vụ bạn lựa chọn.</p><a class="button secondary" href="frontend/customer/booking.html">Chọn khung giờ của bạn</a></div>
+              <div class="price-table" id="home-prices"></div>
+            </div>
+          </section>
+          <section class="site-section">
+            <div class="container facility-section">
+              <img alt="Minh họa cơ sở sân cầu lông trong nhà" loading="lazy" src="frontend/assets/images/court-2.svg"/>
+              <div>
+                <span class="eyebrow">CHĂM CHÚT TỪNG TRẢI NGHIỆM</span>
+                <h2>Bạn tập trung chơi.<br/>Chúng tôi lo phần còn lại.</h2>
+                <p>Sân trong nhà thoáng mát, mặt thảm êm chân, ánh sáng chống chói. Khu nghỉ ngơi và những dịch vụ thiết yếu luôn sẵn sàng để mỗi buổi chơi thêm trọn vẹn.</p>
+                <div class="facility-tags"><span>Thảm thi đấu PVC</span><span>Đèn LED chống chói</span><span>Khu nghỉ ngơi</span><span>Chỗ gửi xe</span></div>
+              </div>
+            </div>
+          </section>
+          <section class="site-section soft-section">
+            <div class="container">
+              <div class="section-heading">
+                <div><span class="eyebrow">ĐỦ ĐẦY CHO MỘT BUỔI CHƠI</span><h2>Dịch vụ đi cùng đam mê.</h2><p>Không cần chuẩn bị nhiều, chỉ cần mang theo tinh thần thể thao.</p></div>
+                <a href="frontend/customer/services.html">Xem các dịch vụ</a>
+              </div>
+              <div class="service-grid" id="home-services"></div>
+            </div>
+          </section>
+          <section class="site-section">
+            <div class="container">
+              <div class="section-heading">
+                <div><span class="eyebrow">VÀO SÂN THẬT DỄ</span><h2>Vài thao tác, một buổi chơi.</h2></div>
+              </div>
+              <div class="how-grid"><article class="how-step"><svg aria-hidden="true" class="icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewBox="0 0 24 24"><rect height="16" rx="2" width="18" x="3" y="4"></rect><path d="M3 12h18M8 4v16M16 4v16M8 8h8M8 16h8"></path></svg><h3>Tìm sân yêu thích</h3><p>Khám phá sân tiêu chuẩn hoặc cao cấp phù hợp với nhóm của bạn.</p></article><article class="how-step"><svg aria-hidden="true" class="icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewBox="0 0 24 24"><rect height="16" rx="2" width="18" x="3" y="5"></rect><path d="M7 3v4M17 3v4M3 10h18M7 14h2M15 14h2M7 17h2"></path></svg><h3>Chọn ngày &amp; khung giờ</h3><p>Xem thời gian còn trống, thêm dịch vụ và kiểm tra chi phí.</p></article><article class="how-step"><svg aria-hidden="true" class="icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"></path></svg><h3>Xác nhận &amp; ra sân</h3><p>Hoàn tất đặt sân, chờ xác nhận và sẵn sàng cho trận đấu.</p></article></div>
+            </div>
+          </section>
+          <div class="container">
+            <section class="cta-banner">
+              <div><h2>Hẹn nhau một trận cầu?</h2><p>Đồng đội đang đợi. Khung giờ yêu thích cũng vậy.</p></div>
+              <a class="button" href="frontend/customer/booking.html">Tìm sân ngay hôm nay</a>
+            </section>
+          </div>
+        </main>
+        <footer class="site-footer">
+          <div class="container footer-grid">
+            <div><a aria-label="Smash Club, trang chủ" class="brand" href="index.html"><span class="brand-mark"><svg aria-hidden="true" class="icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewBox="0 0 24 24"><rect height="16" rx="2" width="18" x="3" y="4"></rect><path d="M3 12h18M8 4v16M16 4v16M8 8h8M8 16h8"></path></svg></span><span data-brand-label="">smash<span class="brand-dot">.</span><small>CÂU LẠC BỘ CẦU LÔNG</small></span></a><p>Nơi đam mê chạm sân.<br/>Kết nối bạn bè qua từng đường cầu.</p><span class="footer-note">Website trải nghiệm sử dụng dữ liệu mẫu.</span></div>
+            <div><strong>Khám phá</strong><a href="frontend/customer/courts.html">Hệ thống sân</a><a href="frontend/customer/services.html">Dịch vụ &amp; tiện ích</a><a href="frontend/customer/my-bookings.html">Lịch đặt sân của tôi</a></div>
+            <div><strong>Đến sân cùng chúng tôi</strong><p data-footer-contact="address"><svg aria-hidden="true" class="icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0Z"></path><circle cx="12" cy="10" r="3"></circle></svg> Khu thể thao mẫu, TP. Hồ Chí Minh</p><p data-footer-contact="phone"><svg aria-hidden="true" class="icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewBox="0 0 24 24"><path d="m5 3 4 4-2 3c1 3 4 6 7 7l3-2 4 4-3 3C10 21 3 14 2 6l3-3Z"></path></svg> 0900 000 000</p><p data-footer-contact="hours"><svg aria-hidden="true" class="icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg> 06:00 – 23:00, mỗi ngày</p></div>
+          </div>
+          <div class="container footer-bottom"><span>© — Smash Club</span><span>Chơi hết mình. Kết nối đam mê.</span></div>
+        </footer>
+      </div>
+    </div>
+    <template id="modal-shell-template">
+      <dialog class="modal">
+        <div class="modal-heading">
+          <div><span class="eyebrow">SMASH CLUB</span><h2 data-modal-title=""></h2></div>
+          <button aria-label="Đóng hộp thoại" class="icon-button" data-close="" type="button"><svg aria-hidden="true" class="icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"></path></svg></button>
+        </div>
+        <div class="modal-content"></div>
+      </dialog>
+    </template>
+    <template id="confirm-template">
+      <p class="muted" data-confirm-message=""></p>
+      <p class="form-error" role="alert"></p>
+      <div class="modal-actions"><button class="button secondary" data-close="" type="button">Quay lại</button><button class="button danger" data-confirm="" type="button">Xác nhận</button></div>
+    </template>
+    <template id="empty-template">
+      <div class="empty-state"><svg aria-hidden="true" class="icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="m16 16 5 5"></path></svg><h3>Chưa tìm thấy kết quả</h3><p data-empty-message=""></p><a class="button" data-empty-action="" hidden=""></a></div>
+    </template>
+    <div aria-live="polite" id="toasts"></div>
+    <div id="page-error" hidden>
+      <div class="error-state"><h1>Chưa thể tải trang</h1><p data-error-message=""></p><button class="button" id="retry-page">Thử lại</button></div>
+    </div>
+    <noscript><p>Vui lòng bật JavaScript để tải dữ liệu và sử dụng các chức năng tương tác.</p></noscript>
+  </body>
 </html>

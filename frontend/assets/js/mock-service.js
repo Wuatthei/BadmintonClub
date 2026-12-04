@@ -1,17 +1,62 @@
 import { CONFIG } from './config.js';
-import { createMockData, localDate } from './mock-data.js?v=login-20261201';
+import { createMockData, localDate } from './mock-data.js?v=employees-20261203';
 
 const clone = value => JSON.parse(JSON.stringify(value));
 const fail = message => { throw new Error(message); };
 let storageAvailable = true;
 let volatileData;
 
+// Nhận diện bộ seed cũ bằng đồng thời mã KH, điện thoại và email mẫu.
+// Không xóa theo tên hoặc chỉ theo domain; giữ các hồ sơ người dùng tự nhập.
+function removeSampleCustomers(data) {
+  if (!Array.isArray(data?.customers)) return false;
+  const customers = data.customers.filter(customer => {
+    const match = /^KH(00[1-9]|01[0-2])$/.exec(customer?.id || '');
+    if (!match) return true;
+    const index = Number(match[1]);
+    const phone = `09000000${String(index).padStart(2, '0')}`;
+    const email = index === 1 ? 'customer@example.com' : `khach${index}@example.com`;
+    return customer.phone !== phone || customer.email !== email;
+  });
+  if (customers.length === data.customers.length) return false;
+  data.customers = customers;
+  return true;
+}
+function removeSampleEmployees(data) {
+  if (!Array.isArray(data?.employees)) return false;
+  const employees = data.employees.filter(employee => {
+    const index = employee?.id === 'NV001' ? 1 : employee?.id === 'NV002' ? 2 : 0;
+    if (!index) return true;
+    const phone = index === 1 ? '0900000091' : '0900000092';
+    const email = index === 1 ? 'staff@example.com' : 'nhanvien2@example.com';
+    return employee.phone !== phone || employee.email !== email;
+  });
+  if (employees.length === data.employees.length) return false;
+  data.employees = employees;
+  return true;
+}
+function cleanSessionSamples() {
+  try {
+    const value = sessionStorage.getItem(CONFIG.STORAGE_KEY);
+    if (!value) return;
+    const data = JSON.parse(value);
+    const customersChanged = removeSampleCustomers(data);
+    const employeesChanged = removeSampleEmployees(data);
+    if (customersChanged || employeesChanged) sessionStorage.setItem(CONFIG.STORAGE_KEY, JSON.stringify(data));
+  } catch { /* Không đụng khóa xác thực hoặc thay thế kho SessionStorage không đọc được. */ }
+}
 function load() {
+  cleanSessionSamples();
   if (!storageAvailable && volatileData) return clone(volatileData);
   try {
     const value = localStorage.getItem(CONFIG.STORAGE_KEY);
     const data = value ? JSON.parse(value) : null;
-    if (data?.version === 1 && Array.isArray(data.bookings) && Array.isArray(data.accounts)) return data;
+    if (data?.version === 1 && Array.isArray(data.bookings) && Array.isArray(data.accounts)) {
+      const customersChanged = removeSampleCustomers(data);
+      const employeesChanged = removeSampleEmployees(data);
+      if (customersChanged || employeesChanged) persist(data);
+      return data;
+    }
   } catch { storageAvailable = false; }
   const data = createMockData();
   persist(data);

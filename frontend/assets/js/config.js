@@ -13,7 +13,7 @@ export const BOOKING_STATUS = {
   completed: 'Đã hoàn thành', cancelled: 'Đã hủy',
 };
 export const STATUS_LABELS = {
-  ...BOOKING_STATUS, active: 'Đang hoạt động', inactive: 'Ngừng hoạt động',
+  ...BOOKING_STATUS, active: 'Đang hoạt động', inactive: 'Ngừng hoạt động', blocked: 'Đã khóa',
   maintenance: 'Đang bảo trì', paid: 'Đã thanh toán', unpaid: 'Chưa thanh toán',
   issued: 'Chờ thanh toán', success: 'Thành công', percent: 'Phần trăm', fixed: 'Số tiền',
   cash: 'Tiền mặt', bank: 'Chuyển khoản', weekday: 'Ngày thường', weekend: 'Cuối tuần', all: 'Tất cả các ngày',
