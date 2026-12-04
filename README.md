@@ -401,3 +401,9 @@ Staff dashboard dùng GET get_staff_dashboard.php và module admin/overview.js d
 Các sân đọc courts thật và trạng thái nhận/trả từ bookings: in_use (kể cả lượt ngày trước chưa trả) ưu tiên, sân active không in_use là còn trống, còn lại là bảo trì/ngừng. Hiển thị mọi sân và tỷ lệ sử dụng trên tổng số sân để không đếm trùng. Tự cập nhật 15 giây, khi quay lại tab và nhận tín hiệu thay đổi. Lỗi có thông báo/Thử lại, không hiển thị mock hay giữ số cũ như dữ liệu mới.
 
 Tạo đặt sân và Xem chi tiết dùng API thật hiện có; liên kết đi tới trang Staff, không mở quản lý tài chính Admin. API Staff không trả doanh thu, dữ liệu thanh toán hoặc tổng khách hàng và không phụ thuộc bảng invoices. Không thay CSS/schema/Storage/auth. API Admin giữ quyền riêng và phép tính doanh thu cũ. Contract: [STAFF_DASHBOARD_TESTS.md](postman/STAFF_DASHBOARD_TESTS.md).
+
+## Xác nhận thanh toán trong Trả sân & dịch vụ Staff — 04/12/2026
+
+Theo vị trí mới được yêu cầu, nút Xác nhận thanh toán và form thu tiền đã chuyển sang Trả sân & dịch vụ → Chi tiết. Nhận sân → Chi tiết chỉ giữ Đóng/Xóa đặt sân, không có thao tác thanh toán. Nút thanh toán dành cho đơn in_use/unpaid; dùng create_invoice.php lấy/lập đúng một hóa đơn rồi mở form cash/bank và confirm_invoice_payment.php hiện có. Sau khi thu thành công, Chi tiết/card chuyển paid và khóa thu lại; booking vẫn in_use cho đến khi nhân viên bấm Trả sân.
+
+Giữ xử lý chống gửi trùng, polling, lỗi/thử lại và đối chiếu người khác vừa thu tiền. Trạng thái ghi đồng thời tại booking/invoice, không tự chuyển tiền hoặc tự trả sân. Không thay backend/schema/quyền và giữ nguyên giao diện chính. Tài liệu kiểm tra được cập nhật tại [STAFF_CHECKIN_PAYMENT_TESTS.md](postman/STAFF_CHECKIN_PAYMENT_TESTS.md) (tên file từ lần tích hợp ban đầu; nội dung phản ánh vị trí Trả sân hiện tại).

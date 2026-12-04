@@ -27,7 +27,7 @@ async function boot(){
     else if(page==='reports'){const module=await import('./admin/reports.js?v=html-20261202');module.renderReports(data);}
     else if(page==='settings'){const module=await import('./admin/settings.js?v=html-20261202');module.renderSettings(data);}
     else if(page==='profile'){const module=await import('./profile.js?v=html-20261202');module.renderProfile(data);}
-    else if(['check-in','check-out'].includes(page)){const module=await import('./staff/workflows.js?v=staff-checkin-cancel-20261204');await module.renderWorkflow(data,page);}
+    else if(['check-in','check-out'].includes(page)){const module=await import('./staff/workflows.js?v=staff-checkout-payment-20261204');await module.renderWorkflow(data,page);}
     else{const module=await import('./admin/management.js?v=customers-20261203');await module.renderManagement(data,page);}
   }else if(page==='profile'){const module=await import('./profile.js?v=html-20261202');module.renderProfile(data,true);}
   else if(page==='booking'){const module=await import('./customer/booking.js?v=customer-booking-20261204');await module.renderBooking(data);}

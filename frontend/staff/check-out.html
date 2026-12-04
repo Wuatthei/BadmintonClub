@@ -16,7 +16,7 @@
 <link href="../../frontend/assets/css/staff.css" rel="stylesheet"/>
 <link href="../../frontend/assets/css/customer.css" rel="stylesheet"/>
 <link href="../../frontend/assets/css/responsive.css" rel="stylesheet"/>
-<script src="../../frontend/assets/js/app.js?v=staff-checkin-cancel-20261204" type="module"></script>
+<script src="../../frontend/assets/js/app.js?v=staff-checkout-payment-20261204" type="module"></script>
 </head>
   <body data-page="check-out" data-role="staff" data-layout="static">
     <div id="app">
@@ -110,6 +110,11 @@
         <div class="modal-actions"><button class="button secondary" data-close="" type="button">Hủy</button><button class="button" type="submit"><svg aria-hidden="true" class="icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"></path></svg> Lưu đặt sân</button></div>
       </form>
     </template>
+    <template id="checkout-details-template">
+      <div data-workflow-booking-details></div>
+      <p class="form-error" role="alert"></p>
+      <div class="modal-actions"><button class="button secondary" data-close type="button">Đóng</button><button class="button" data-confirm-booking-payment type="button">Xác nhận thanh toán</button></div>
+    </template>
     <template id="booking-details-template">
       <div class="detail-grid">
         <div><span>Mã đặt sân</span><strong class="table-id" data-booking-field="id">—</strong></div>
@@ -160,9 +165,10 @@
         <p class="muted" data-payment-label=""></p>
         <div class="summary-line total"><span>Số tiền</span><strong data-payment-total="">—</strong></div>
         <label class="payment-choice"><input checked="" name="method" type="radio" value="cash"/><span><strong>Tiền mặt</strong><small>Ghi nhận đã thu tại quầy</small></span></label>
-        <label class="payment-choice"><input name="method" type="radio" value="bank"/><span><strong>Chuyển khoản</strong><small>Chỉ ghi nhận mô phỏng, không chuyển tiền thật</small></span></label>
+        <label class="payment-choice"><input name="method" type="radio" value="bank"/><span><strong>Chuyển khoản</strong><small>Chỉ xác nhận khi đã kiểm tra tiền vào tài khoản</small></span></label>
         <p class="form-error" role="alert"></p>
-        <div class="modal-actions"><button class="button secondary" data-close="" type="button">Quay lại</button><button class="button">Xác nhận đã thanh toán</button></div>
+        <p class="hint">Xác nhận đã thu đủ số tiền trên hóa đơn. Thao tác ghi nhận thanh toán, không thực hiện chuyển tiền.</p>
+        <div class="modal-actions"><button class="button secondary" data-close="" type="button">Quay lại</button><button class="button" type="submit">Xác nhận đã thanh toán</button></div>
       </form>
     </template>
     <template id="invoice-template">
