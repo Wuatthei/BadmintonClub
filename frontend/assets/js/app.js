@@ -11,9 +11,9 @@ async function boot(){
   if(requiresSession()&&!user)return false;
   $('#page-error').hidden=true;$('#page-content').hidden=false;
   const realCustomerBooking=role==='customer'&&['booking','my-bookings','booking-detail','booking-confirmation'].includes(page);
-  const realAdminDashboard=role==='admin'&&page==='dashboard';
-  const data=realCustomerBooking||realAdminDashboard?{user,settings:{},storageAvailable:true}:await request('read');
-  bindShell(user,page);if(!realCustomerBooking&&!realAdminDashboard)applySettings(data.settings);
+  const realDashboard=['admin','staff'].includes(role)&&page==='dashboard';
+  const data=realCustomerBooking||realDashboard?{user,settings:{},storageAvailable:true}:await request('read');
+  bindShell(user,page);if(!realCustomerBooking&&!realDashboard)applySettings(data.settings);
   if(role==='admin'||role==='staff'){
     if(page==='courts'){const module=await import('./admin/courts.js?v=courts-20261203');await module.initCourts(data);}
     else if(page==='invoices'){const module=await import('./admin/invoices.js?v=staff-invoices-20261204');await module.initInvoices(data);}
@@ -21,8 +21,7 @@ async function boot(){
     else if(page==='employees' && role==='admin'){const module=await import('./admin/employees.js?v=employees-20261203');await module.initEmployees(data);}
     else if(page==='customers'){const module=await import('./admin/customers.js?v=staff-customers-20261204');await module.initCustomers(data);}
     else if(page==='bookings'){const module=await import('./admin/bookings.js?v=customer-booking-20261204');await module.initBookings(data);}
-    else if(page==='dashboard'&&role==='admin'){const module=await import('./admin/overview.js?v=admin-dashboard-20261204');await module.initAdminDashboard(data);}
-    else if(page==='dashboard'){const module=await import('./admin/dashboard.js?v=html-20261202');await module.renderDashboard(data);}
+    else if(page==='dashboard'){const module=await import('./admin/overview.js?v=staff-dashboard-20261204');await (role==='admin'?module.initAdminDashboard(data):module.initStaffDashboard(data));}
     else if(page==='booking-calendar' && role==='admin'){const module=await import('./admin/booking-calendar.js?v=calendar-20261203');await module.initAdminCalendar(data);}
     else if(page==='booking-calendar'){const module=await import('./admin/booking-calendar.js?v=staff-booking-create-20261203');await module.initStaffCalendar(data);}
     else if(page==='reports'){const module=await import('./admin/reports.js?v=html-20261202');module.renderReports(data);}

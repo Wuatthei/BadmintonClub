@@ -392,4 +392,12 @@ Admin dashboard dùng GET get_admin_dashboard.php và admin/overview.js, không 
 
 Doanh thu chỉ từ invoice paid khớp booking paid về thông tin/tiền/phương thức, trạng thái đơn confirmed/in_use/completed; không cộng đơn hủy/pending, chưa thu, dữ liệu lệch hoặc paid thiếu invoice. Ngày ghi nhận dùng invoices.updated_at mà API thu tiền cập nhật; chưa có paid_at riêng, chỉnh invoice trực tiếp có thể làm đổi kỳ thống kê. Không đổi schema. Số customer chỉ users.role=customer, gồm mọi trạng thái; sân dùng status in_use kể cả lượt từ ngày trước chưa trả, ưu tiên đang sử dụng khi phân nhóm để không đếm trùng.
 
-Nút Tạo đặt sân dùng booking.form và form/API thật hiện có, xem Chi tiết đọc lại booking.detail và có liên kết Quản lý đặt sân. Staff dashboard/reports giữ phạm vi hiện tại; lineChart chỉ thêm formatter tiền tùy chọn tương thích cũ. Contract và kiểm tra: [ADMIN_DASHBOARD_TESTS.md](postman/ADMIN_DASHBOARD_TESTS.md).
+Nút Tạo đặt sân dùng booking.form và form/API thật hiện có, xem Chi tiết đọc lại booking.detail và có liên kết Quản lý đặt sân. Trang Reports giữ phạm vi hiện tại; lineChart chỉ thêm formatter tiền tùy chọn tương thích cũ. Contract và kiểm tra: [ADMIN_DASHBOARD_TESTS.md](postman/ADMIN_DASHBOARD_TESTS.md).
+
+## Tổng quan Staff từ MySQL — 04/12/2026
+
+Staff dashboard dùng GET get_staff_dashboard.php và module admin/overview.js dùng chung với Admin, bỏ bootstrap mock ở riêng trang Tổng quan. Bốn ô hiển thị lượt đặt hôm nay (không gồm cancelled), pending hôm nay, số sân đang in_use / tổng sân và lượt completed có ngày sử dụng hôm nay. Biểu đồ 7/30 ngày đếm theo booking_date, bỏ cancelled và bù 0 ngày không có lịch. Lịch hôm nay tối đa 6 dòng ưu tiên in_use rồi confirmed/pending; liên kết Xem tất cả truy cập bảng đầy đủ.
+
+Các sân đọc courts thật và trạng thái nhận/trả từ bookings: in_use (kể cả lượt ngày trước chưa trả) ưu tiên, sân active không in_use là còn trống, còn lại là bảo trì/ngừng. Hiển thị mọi sân và tỷ lệ sử dụng trên tổng số sân để không đếm trùng. Tự cập nhật 15 giây, khi quay lại tab và nhận tín hiệu thay đổi. Lỗi có thông báo/Thử lại, không hiển thị mock hay giữ số cũ như dữ liệu mới.
+
+Tạo đặt sân và Xem chi tiết dùng API thật hiện có; liên kết đi tới trang Staff, không mở quản lý tài chính Admin. API Staff không trả doanh thu, dữ liệu thanh toán hoặc tổng khách hàng và không phụ thuộc bảng invoices. Không thay CSS/schema/Storage/auth. API Admin giữ quyền riêng và phép tính doanh thu cũ. Contract: [STAFF_DASHBOARD_TESTS.md](postman/STAFF_DASHBOARD_TESTS.md).

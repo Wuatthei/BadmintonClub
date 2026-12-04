@@ -4,6 +4,7 @@ import { MockService } from './mock-service.js?v=employees-20261203';
 // One action maps to one future PHP file. Views only depend on this interface.
 const endpoints = {
   'admin.dashboard': 'get_admin_dashboard.php',
+  'staff.dashboard': 'get_staff_dashboard.php',
   'customer.booking.form': 'get_customer_booking_form.php', 'customer.booking.quote': 'quote_customer_booking.php',
   'customer.booking.create': 'create_customer_booking.php', 'customer.bookings.list': 'get_customer_bookings.php',
   'customer.booking.detail': 'get_customer_booking.php', 'customer.booking.cancel': 'cancel_customer_booking.php',
@@ -31,7 +32,8 @@ const endpoints = {
 };
 export async function request(action, payload = {}) {
   // Danh tính luôn được xác thực bằng PHP, kể cả khi dữ liệu nghiệp vụ còn là mẫu.
-  const isDashboardRead = action === 'admin.dashboard';
+  const isStaffDashboardRead = action === 'staff.dashboard';
+  const isDashboardRead = isStaffDashboardRead || action === 'admin.dashboard';
   const isOwnBookingForm = action === 'customer.booking.form';
   const isOwnBookingQuote = action === 'customer.booking.quote';
   const isOwnBookingCreate = action === 'customer.booking.create';
@@ -119,10 +121,13 @@ export async function request(action, payload = {}) {
     }
     if (isDashboardRead) {
       const data = result.data, count = value => Number.isSafeInteger(value) && value >= 0, amount = value => typeof value === 'string' && /^[0-9]+\.[0-9]{2}$/.test(value);
-      const keys = ['today_bookings','today_total','today_pending','today_cancelled','booked_seconds_today','total_customers','total_courts','active_courts','in_use_courts','available_courts','unavailable_courts','excluded_payments'];
-      if (!data || typeof data.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(data.date) || !Number.isFinite(Date.parse(data.generated_at)) || data.revenue_basis !== 'paid_invoice_updated_at' || !data.summary || !keys.every(key => count(data.summary[key])) || !['today_revenue','month_revenue','week_revenue','period_revenue'].every(key => amount(data.summary[key]))
+      const keys = ['today_bookings','today_total','today_pending','today_cancelled','booked_seconds_today','total_courts','active_courts','in_use_courts','available_courts','unavailable_courts',...(isStaffDashboardRead ? ['today_completed','week_bookings','period_bookings'] : ['total_customers','excluded_payments'])];
+      const points = isStaffDashboardRead ? data?.booking_points : data?.revenue_points;
+      const validPoints = Array.isArray(points) && points.length === 30 && points.every((point,i,all) => point && typeof point.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(point.date) && (isStaffDashboardRead ? count(point.count) : amount(point.amount)) && (!i || Date.parse(point.date+'T00:00:00Z') - Date.parse(all[i-1].date+'T00:00:00Z') === 86400000)) && points[29].date === data?.date;
+      if (!data || typeof data.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(data.date) || !Number.isFinite(Date.parse(data.generated_at)) || !data.summary || !keys.every(key => count(data.summary[key])) || !validPoints
+        || (!isStaffDashboardRead && (data.revenue_basis !== 'paid_invoice_updated_at' || !['today_revenue','month_revenue','week_revenue','period_revenue'].every(key => amount(data.summary[key]))))
+        || (isStaffDashboardRead && (data.summary.week_bookings !== points.slice(-7).reduce((sum,p) => sum+p.count,0) || data.summary.period_bookings !== points.reduce((sum,p) => sum+p.count,0) || data.summary.today_bookings !== points[29].count || data.summary.today_pending + data.summary.today_completed > data.summary.today_bookings))
         || data.summary.in_use_courts + data.summary.available_courts + data.summary.unavailable_courts !== data.summary.total_courts || data.summary.today_bookings + data.summary.today_cancelled !== data.summary.today_total
-        || !Array.isArray(data.revenue_points) || data.revenue_points.length !== 30 || !data.revenue_points.every((point,i,all) => point && typeof point.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(point.date) && amount(point.amount) && (!i || point.date > all[i-1].date)) || data.revenue_points[29].date !== data.date
         || !Array.isArray(data.today_bookings) || data.today_bookings.length > 6 || !data.today_bookings.every(row => row && count(row.id) && row.id > 0 && row.booking_date === data.date && ['booking_code','start_time','end_time','customer_name','court_name'].every(key => typeof row[key] === 'string') && ['pending','confirmed','in_use','completed','cancelled'].includes(row.status))
         || !Array.isArray(data.courts) || data.courts.length !== data.summary.total_courts || !data.courts.every(row => row && count(row.id) && row.id > 0 && typeof row.court_name === 'string' && typeof row.court_code === 'string' && ['standard','premium'].includes(row.court_type) && ['active','maintenance','inactive'].includes(row.status) && ['active','in_use','maintenance','inactive'].includes(row.operational_status) && (row.current_booking === null || row.current_booking && Number.isInteger(row.current_booking.id) && typeof row.current_booking.booking_date === 'string' && typeof row.current_booking.start_time === 'string' && typeof row.current_booking.end_time === 'string'))) throw new Error('Dữ liệu tổng quan trả về không hợp lệ.');
     }

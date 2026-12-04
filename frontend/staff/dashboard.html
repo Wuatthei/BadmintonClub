@@ -3,7 +3,7 @@
   <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<meta content="Smash Club – đặt sân cầu lông và quản lý hoạt động sân. Website Frontend trải nghiệm bằng dữ liệu mẫu." name="description"/>
+<meta content="Smash Club – đặt sân cầu lông và quản lý hoạt động sân. Tổng quan vận hành dành cho nhân viên, dữ liệu từ hệ thống." name="description"/>
 <meta content="#15803d" name="theme-color"/>
 <title>Tổng quan · Smash Club</title>
 <link href="../../frontend/assets/icons/favicon.svg" rel="icon" type="image/svg+xml"/>
@@ -16,7 +16,7 @@
 <link href="../../frontend/assets/css/staff.css" rel="stylesheet"/>
 <link href="../../frontend/assets/css/customer.css" rel="stylesheet"/>
 <link href="../../frontend/assets/css/responsive.css" rel="stylesheet"/>
-<script src="../../frontend/assets/js/app.js?v=html-20261202" type="module"></script>
+<script src="../../frontend/assets/js/app.js?v=staff-dashboard-20261204" type="module"></script>
 </head>
   <body data-page="dashboard" data-role="staff" data-layout="static">
     <div id="app">
@@ -27,7 +27,7 @@
           <div class="workspace-label">
             <span class="workspace-avatar">SC</span>
             <div>Smash Club<small>Nhân viên vận hành</small></div>
-            <span class="demo-tag">MẪU</span>
+            <span class="demo-tag">STAFF</span>
           </div>
           <nav aria-label="Điều hướng quản trị"><p class="nav-group">VẬN HÀNH</p><a aria-current="page" class="nav-item active" href="../../frontend/staff/dashboard.html"><svg aria-hidden="true" class="icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewBox="0 0 24 24"><rect height="7" rx="1.5" width="7" x="3" y="3"></rect><rect height="7" rx="1.5" width="7" x="14" y="3"></rect><rect height="7" rx="1.5" width="7" x="3" y="14"></rect><rect height="7" rx="1.5" width="7" x="14" y="14"></rect></svg><span>Tổng quan</span></a><a class="nav-item" href="../../frontend/staff/booking-calendar.html"><svg aria-hidden="true" class="icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewBox="0 0 24 24"><rect height="16" rx="2" width="18" x="3" y="5"></rect><path d="M7 3v4M17 3v4M3 10h18M7 14h2M15 14h2M7 17h2"></path></svg><span>Lịch đặt sân</span><span class="nav-new">Lịch</span></a><a class="nav-item" href="../../frontend/staff/bookings.html"><svg aria-hidden="true" class="icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewBox="0 0 24 24"><path d="M5 3h14v18l-3-2-4 2-4-2-3 2V3Z M8 7h8M8 11h8M8 15h4"></path></svg><span>Quản lý đặt sân</span></a><a class="nav-item" href="../../frontend/staff/check-in.html"><svg aria-hidden="true" class="icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"></path></svg><span>Nhận sân</span></a><a class="nav-item" href="../../frontend/staff/check-out.html"><svg aria-hidden="true" class="icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewBox="0 0 24 24"><rect height="14" rx="2" width="16" x="4" y="7"></rect><path d="M9 8V6a3 3 0 0 1 6 0v2"></path></svg><span>Trả sân &amp; dịch vụ</span></a><p class="nav-group">QUẢN LÝ</p><a class="nav-item" href="../../frontend/staff/customers.html"><svg aria-hidden="true" class="icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewBox="0 0 24 24"><path d="M3 21v-2a5 5 0 0 1 5-5h3a5 5 0 0 1 5 5v2M17 4a4 4 0 0 1 0 8M21 21v-2a5 5 0 0 0-3-4"></path><circle cx="9.5" cy="7" r="4"></circle></svg><span>Khách hàng</span></a><p class="nav-group">TÀI CHÍNH</p><a class="nav-item" href="../../frontend/staff/invoices.html"><svg aria-hidden="true" class="icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewBox="0 0 24 24"><path d="M5 3h14v18l-3-2-4 2-4-2-3 2V3Z M8 7h8M8 11h8M8 15h4"></path></svg><span>Hóa đơn</span></a></nav>
           <div class="sidebar-bottom">
@@ -61,15 +61,18 @@
                 <h1>Tổng quan</h1>
                 <p>Đang tải thông tin...</p>
               </div>
-              <div class="heading-actions"><span class="dashboard-welcome"><svg aria-hidden="true" class="icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewBox="0 0 24 24"><rect height="16" rx="2" width="18" x="3" y="5"></rect><path d="M7 3v4M17 3v4M3 10h18M7 14h2M15 14h2M7 17h2"></path></svg><span data-today="">—</span></span><button class="button" id="quick-booking"><svg aria-hidden="true" class="icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></svg> Tạo đặt sân</button></div>
+              <div class="heading-actions"><span class="dashboard-welcome"><svg aria-hidden="true" class="icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewBox="0 0 24 24"><rect height="16" rx="2" width="18" x="3" y="5"></rect><path d="M7 3v4M17 3v4M3 10h18M7 14h2M15 14h2M7 17h2"></path></svg><span data-today="">—</span></span><button class="button" id="quick-booking" type="button" disabled><svg aria-hidden="true" class="icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></svg> Tạo đặt sân</button></div>
             </div>
             <div class="notice staff-note">Bạn đang ở khu vực vận hành: tiếp nhận khách, quản lý lịch, nhận sân và trả sân.</div>
+            <p class="hint" id="dashboard-loading" role="status" hidden>Đang tải dữ liệu tổng quan...</p>
+            <div class="notice" id="dashboard-error" role="alert" hidden><span data-dashboard-error></span> <button class="button secondary small" id="retry-dashboard" type="button">Thử lại</button></div>
+            <p class="hint" id="dashboard-data-note" hidden></p>
             <div class="stat-grid"><article class="stat-card"><div class="stat-top"><span>Đặt sân hôm nay</span><span class="stat-symbol"><svg aria-hidden="true" class="icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewBox="0 0 24 24"><rect height="16" rx="2" width="18" x="3" y="5"></rect><path d="M7 3v4M17 3v4M3 10h18M7 14h2M15 14h2M7 17h2"></path></svg></span></div><div class="stat-value">—</div><div class="stat-bottom"><span class="stat-change">Hôm nay</span><span>Lịch hẹn tại cơ sở</span></div></article><article class="stat-card"><div class="stat-top"><span>Chờ xác nhận</span><span class="stat-symbol"><svg aria-hidden="true" class="icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg></span></div><div class="stat-value">—</div><div class="stat-bottom"><span>Cần bạn tiếp nhận</span></div></article><article class="stat-card"><div class="stat-top"><span>Sân đang sử dụng</span><span class="stat-symbol"><svg aria-hidden="true" class="icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewBox="0 0 24 24"><rect height="16" rx="2" width="18" x="3" y="4"></rect><path d="M3 12h18M8 4v16M16 4v16M8 8h8M8 16h8"></path></svg></span></div><div class="stat-value">—</div><div class="stat-bottom"><span>Sẵn sàng phục vụ</span></div></article><article class="stat-card"><div class="stat-top"><span>Đã hoàn thành</span><span class="stat-symbol"><svg aria-hidden="true" class="icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"></path></svg></span></div><div class="stat-value">—</div><div class="stat-bottom"><span>Lượt chơi trong ngày</span></div></article></div>
             <div class="chart-grid">
               <section class="panel">
                 <div class="panel-heading">
-                  <div><h2>Hoạt động đặt sân</h2><p>Nhịp hoạt động trong những ngày qua</p></div>
-                  <div class="segmented"><button class="active" data-period="7">7 ngày</button><button data-period="30">30 ngày</button></div>
+                  <div><h2>Hoạt động đặt sân</h2><p>Lượt theo ngày sử dụng sân, không gồm đơn đã hủy</p></div>
+                  <div class="segmented"><button class="active" data-period="7" type="button" disabled>7 ngày</button><button data-period="30" type="button" disabled>30 ngày</button></div>
                 </div>
                 <div id="chart-content">
                   <div class="chart-summary"><strong data-chart-total="">—</strong><span data-chart-period=""></span></div>
@@ -96,7 +99,7 @@
             <div class="dashboard-lower">
               <section class="panel table-panel">
                 <div class="panel-heading">
-                  <div><h2>Lịch đặt sân hôm nay</h2><p>Những cuộc hẹn sắp diễn ra trên sân</p></div>
+                  <div><h2>Lịch đặt sân hôm nay</h2><p>Các lượt đặt có ngày sử dụng hôm nay</p></div>
                   <a href="../../frontend/staff/bookings.html">Xem tất cả</a>
                 </div>
                 <div class="table-wrap">
@@ -116,7 +119,7 @@
               </section>
             </div>
           </main>
-          <footer class="admin-footer"><span>© — Smash Club. Cùng nhau chinh phục sân đấu.</span><span>Giao diện trải nghiệm · Dữ liệu mẫu</span></footer>
+          <footer class="admin-footer"><span>© — Smash Club. Cùng nhau chinh phục sân đấu.</span><span>Tổng quan vận hành · Dữ liệu hệ thống</span></footer>
         </div>
       </div>
     </div>
@@ -157,6 +160,10 @@
         <p class="form-error span-2" role="alert"></p>
         <div class="modal-actions"><button class="button secondary" data-close="" type="button">Hủy</button><button class="button" type="submit"><svg aria-hidden="true" class="icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"></path></svg> Lưu đặt sân</button></div>
       </form>
+    </template>
+    <template id="dashboard-booking-detail-template">
+      <div data-dashboard-booking-details></div>
+      <div class="modal-actions"><a class="button secondary" data-dashboard-manage-booking>Quản lý đặt sân</a><button class="button" data-close type="button">Đóng</button></div>
     </template>
     <template id="booking-details-template">
       <div class="detail-grid">
